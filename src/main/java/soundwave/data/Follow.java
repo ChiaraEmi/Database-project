@@ -15,6 +15,7 @@ public final class Follow {
     private final int artistCode;
     private final LocalDate startDate;
     private final LocalDate endDate;
+    private static final int none=0;
 
     /**
      * Constructs a new Follow entity.
@@ -95,6 +96,28 @@ public final class Follow {
                 LOG.log(Level.SEVERE, "Errore durante il salvataggio del follow per l'artista: " + artistCode, e);
                 throw new DAOException(e);
             }
+        }
+
+        /**
+         * Returns the list of liked song titles for a specific user.
+         *
+         * @param connection the database connection.
+         * @param artistCode the username of the user.
+         * 
+         * @return a list containing the titles of the liked songs.
+         */
+        public static int getFollowers(final Connection connection, final int artistCode) {
+            try (var statement = DAOUtils.prepare(connection, Queries.GET_ARTIST_FOLLOWERS, artistCode);
+                var resultSet = statement.executeQuery()) {
+                 if (resultSet.next()) {
+                    final int  ArtistFollowers = resultSet.getInt("Followers");
+                    return ArtistFollowers;
+                }       
+            } catch (final SQLException e) {
+                LOG.log(Level.SEVERE, "Errore durante il recupero dei followers");
+                throw new DAOException(e);
+            }
+            return none;
         }
 
         /**

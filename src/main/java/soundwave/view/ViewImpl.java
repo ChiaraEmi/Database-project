@@ -27,6 +27,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import soundwave.data.Album;
 import soundwave.data.Album.DAO.AlbumWithSongs;
+import soundwave.data.Artist.DAO.ArtistProfile;
 
 /**
  * Implementation of the {@link View} interface.
@@ -841,13 +842,28 @@ public final class ViewImpl extends JFrame implements View {
     }
 
     @Override
-    public void showArtistProfile(final Artist artist) {
-        final String details = "Nome d'arte: " + artist.getStageName()
-                                + "\nPaese: " + artist.getCountry()
-                                + "\nAnno inizio: " + artist.getStartYear()
-                                + "\nBiografia: " + artist.getBiography();
-        JOptionPane.showMessageDialog(this, details, "Profilo Artista", JOptionPane.INFORMATION_MESSAGE);
-        this.userPanel.setFollowButtonEnabled(true);
+    //modificare in USER PANEL o qua
+    public void showArtistProfile(final ArtistProfile artist){
+        final StringBuilder sb = new StringBuilder(150);
+        sb.append("Nome d'arte: ").append(artist.getArtist().getStageName()).append(NEW_LINE)
+          .append("Followers: ").append(artist.getFollowers()).append(NEW_LINE)
+          .append("Nome: ").append(artist.getArtist().getName()).append(NEW_LINE)
+          .append("Cognome: ").append(artist.getArtist().getSurname()).append(NEW_LINE)
+          .append("Data di Nascita: ").append(artist.getArtist().getBirthDate()).append(NEW_LINE)
+          .append("Paese di Provinienza: ").append(artist.getArtist().getCountry()).append(NEW_LINE)
+          .append("Biografia: ").append(artist.getArtist().getBiography()).append(NEW_LINE)
+          .append("Inizio Attivita: ").append(artist.getArtist().getStartYear()).append(NEW_LINE)
+          .append("Tipo Artista: ").append(artist.getArtist().getArtistType()).append(NEW_LINE)
+          .append("Albums: ").append(artist.getAlbums()).append(NEW_LINE)
+          .append("Podcasts: ").append(artist.getPodcasts()).append(NEW_LINE);
+
+
+        JOptionPane.showMessageDialog(
+            this,
+            sb.toString(),
+            "Profilo Artista",
+            JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     /* --- Implementazione dei metodi View per Album e Recensioni --- */
@@ -862,6 +878,7 @@ public final class ViewImpl extends JFrame implements View {
         final StringBuilder sb = new StringBuilder(150);
         sb.append("Album: ").append(albumInfo.getAlbum().getTitle()).append(NEW_LINE)
           .append("Artista: ").append(albumInfo.getArtistName()).append(NEW_LINE)
+          .append("Tipo Album: ").append(albumInfo.getAlbum().getAlbumType()).append(NEW_LINE)
           .append("Anno: ").append(albumInfo.getAlbum().getReleaseDate()).append(NEW_LINE)
           .append("Casa Discografica: ").append(albumInfo.getAlbum().getRecordCompany()).append(NEW_LINE)
           .append("Media Voti: ").append(albumInfo.getAlbum().getAverageRating()).append(NEW_LINE)

@@ -9,6 +9,7 @@ import soundwave.data.Artist;
 import soundwave.data.Plan;
 import soundwave.data.Podcast;
 import soundwave.data.User;
+import soundwave.data.Artist.DAO.ArtistProfile;
 
 /**
  * Represents a view architectural component of the application.
@@ -168,7 +169,7 @@ public interface View {
      *
      * @param artist the {@link Artist} object whose profile needs to be shown
      */
-    void showArtistProfile(Artist artist);
+    void showArtistProfile(Artist.DAO.ArtistProfile artist);
 
     /**
      * Displays the songs filtered by a specific criterion (such as genre) in the explore view.

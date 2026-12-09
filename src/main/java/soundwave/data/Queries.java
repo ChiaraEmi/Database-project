@@ -620,7 +620,13 @@ public final class Queries {
         WHERE A.CodiceAlbum= ?
         ORDER BY B.NumeroTraccia ASC
         """;
-
+    
+    public static final String ALBUM_SMALL =
+    """
+       SELECT TitoloAlbum, TipoAlbum
+       FROM Album
+       WHERE CodiceArtista = ?
+    """;
     public static final String SELECT_ARTISTS_BY_PARTIAL_NAME =
         """
         SELECT CodiceArtista, NomeDArte 
@@ -629,20 +635,32 @@ public final class Queries {
         ORDER BY NomeDArte ASC
         """;
 
-    public static final String SELECT_ARTIST_BY_CODE =
+    public static final String GET_ARTIST_FOLLOWERS =
         """
         SELECT
-            Art.*,
-            (SELECT COUNT(*) FROM Follow F WHERE F.CodiceArtista = Art.CodiceArtista) AS Follower,
-            Alb.CodiceAlbum,
-            Alb.TitoloAlbum,
-            Alb.DataPubblicazione
+            (
+                SELECT COUNT(*)
+                FROM Follow F
+                WHERE F.CodiceArtista = Art.CodiceArtista
+            )AS Followers
         FROM Artisti Art
-        LEFT JOIN Album Alb ON Art.CodiceArtista = Alb.CodiceArtista
         WHERE Art.CodiceArtista = ?
-        ORDER BY Alb.DataPubblicazione DESC
         """;
 
+    public static final String SELECT_ARTIST_BY_CODE =
+        """
+        SELECT Art.*
+        FROM Artisti Art 
+        WHERE Art.CodiceArtista = ?;
+        """;
+
+    public static final String SELECT_PODCAST_=       
+        """
+        SELECT Pod.* 
+        FROM Podcast POD
+        WHERE Pod.CodiceArtista = ?
+        ORDER BY NomePodcast ASC
+        """;
     // --- GENERI E BRANI ---
     public static final String SELECT_SONGS_BY_GENRE = 
         """

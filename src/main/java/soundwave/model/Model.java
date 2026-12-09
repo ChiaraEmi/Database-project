@@ -459,7 +459,7 @@ public interface Model {
      * 
      * @return the {@link Artist} object if found, or null otherwise.
      */
-    Artist getArtistByCode(int artistCode);
+    Artist.DAO.ArtistProfile getArtistByCode(int artistCode);
 
     /**
      * Adds a like to a content for a specific user.

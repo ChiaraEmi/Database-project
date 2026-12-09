@@ -31,6 +31,8 @@ import javax.swing.text.JTextComponent;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import soundwave.data.Playlist;
+import soundwave.data.Artist.DAO.ArtistProfile;
+
 import javax.swing.SwingUtilities;
 
 import soundwave.controller.Controller;

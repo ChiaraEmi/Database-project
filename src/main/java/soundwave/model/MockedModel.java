@@ -12,6 +12,7 @@ import java.util.logging.Logger;
 
 import soundwave.data.Album;
 import soundwave.data.Album.DAO.AlbumWithSongs;
+import soundwave.data.Artist.DAO.ArtistProfile;
 import soundwave.data.Artist;
 import soundwave.data.Content;
 import soundwave.data.Genre;
@@ -378,7 +379,7 @@ public final class MockedModel implements Model {
     }
 
     @Override
-    public Artist getArtistByCode(final int artistCode) {
+    public ArtistProfile getArtistByCode(final int artistCode) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getArtistByCode'");
     }

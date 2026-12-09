@@ -115,12 +115,17 @@ public final class Song {
         public static int insert(final Connection connection, final int albumCode, 
                                  final String title, final int duration, 
                                  final String description, final int trackNumber,
-                                 final int artistCode, final List<String> genres,
-                                 final String releaseDate) {
+                                 final int artistCode, final List<Integer> collabArtistCodes,
+                                 final List<String> genres,
+                                 final String releaseDate,
+                                 final boolean manageTransaction) {
             boolean autoCommit = true;
             try {
+                // Se gestita dal metodo la transazione, salvo l'autoCommit e lo disattivo
+                if(manageTransaction){
                 autoCommit = connection.getAutoCommit();
                 connection.setAutoCommit(false);
+                }
 
                 final int contentCode = Content.DAO.insert(connection, title, duration, description, "Brano", releaseDate);
 
@@ -128,36 +133,54 @@ public final class Song {
                                                         albumCode, trackNumber)) {
                     statement.executeUpdate();
                 }
-
+                
+                //Artista Principale
                 try (var statement = DAOUtils.prepare(connection, Queries.INSERT_CANTARE, artistCode, contentCode)) {
                     statement.executeUpdate();
                 }
-
+                // Inserimento collaboratori
+                 if (collabArtistCodes != null) {
+                    for (final int collabCode : collabArtistCodes) {
+                        if (collabCode != artistCode) {
+                            try (var statement = DAOUtils.prepare(connection, Queries.INSERT_CANTARE, collabCode, contentCode)) {
+                            statement.executeUpdate();
+                            }
+                        }
+                    }
+                }
                 for (final var genre : genres) {
-
                     try (var genreStmt = DAOUtils.prepare(connection, Queries.INSERT_GENRE_IF_NOT_EXISTS, genre)) {
                         genreStmt.executeUpdate();
                     }
-
                     try (var statement = DAOUtils.prepare(connection, Queries.INSERT_APPARTENENZA, contentCode, genre)) {
                         statement.executeUpdate();
                     }
                 }
 
-                connection.commit();
+                //Commit solo se la transazione è gestita dal metodo
+                if(manageTransaction){
+                    connection.commit();
+                }
+
                 return contentCode;
-            } catch (final SQLException e) {
-                try {
-                    connection.rollback();
-                } catch (final SQLException rollbackEx) {
-                    e.addSuppressed(rollbackEx);
+
+            } catch (final Exception e) {
+                if(manageTransaction){
+                    try {
+                        connection.rollback();
+                    } catch (final SQLException rollbackEx) {
+                        e.addSuppressed(rollbackEx);
+                    }
                 }
                 throw new DAOException(e);
             } finally {
-                try {
-                    connection.setAutoCommit(autoCommit);
-                } catch (final SQLException ignored) {
-                    // Intentionally ignored
+                //Ripristino autoCommit solo se è stato modificato dal metodo 
+                if(manageTransaction){
+                    try {
+                        connection.setAutoCommit(autoCommit);
+                    } catch (final SQLException ignored) {
+                        // Intentionally ignored
+                    }
                 }
             }
         }

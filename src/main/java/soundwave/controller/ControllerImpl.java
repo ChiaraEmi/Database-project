@@ -10,6 +10,7 @@ import soundwave.data.Playlist;
 import soundwave.data.Podcast;
 import soundwave.data.SongInput;
 import soundwave.data.User;
+import soundwave.data.Artist.DAO.ArtistProfile;
 import soundwave.model.Model;
 import soundwave.view.ActivateSubscriptionDialog;
 import soundwave.view.RedeemBonusDialog;
@@ -964,7 +965,7 @@ public final class ControllerImpl implements Controller {
     @Override
     public void userClickedViewArtistProfile(final int artistCode) {
         try {
-            final Artist artist = this.model.getArtistByCode(artistCode); 
+            final ArtistProfile artist = this.model.getArtistByCode(artistCode); 
             if (artist != null) {
                 this.view.showArtistProfile(artist);
             }
@@ -1106,30 +1107,53 @@ public final class ControllerImpl implements Controller {
             if (!line.isBlank()) {
                 final String[] parts = line.split(",");
                 if (parts.length >= 4) {
-                    final String songTitle = parts[0].trim();
-                    final int duration = Integer.parseInt(parts[1].trim());
-                    final int trackNumber = Integer.parseInt(parts[2].trim());
-                    final String description = parts[3].trim();
+                    try {
+                        final String songTitle = parts[0].trim();
+                        final int duration = Integer.parseInt(parts[1].trim());
+                        final int trackNumber = Integer.parseInt(parts[2].trim());
+                        final String description = parts[3].trim();
 
-                    final int artistCodeForSong = parts.length > ARTIST_CODE_INDEX
-                        ? Integer.parseInt(parts[ARTIST_CODE_INDEX].trim())
-                        : 0;
+                        final int artistCodeForSong = parts.length > ARTIST_CODE_INDEX
+                            ? Integer.parseInt(parts[ARTIST_CODE_INDEX].trim())
+                            : 0;
 
-                    final List<String> genres;
-                    if (parts.length > GENRES_INDEX && !parts[GENRES_INDEX].isBlank()) {
-                        genres = Arrays.asList(parts[GENRES_INDEX].trim().split(";"));
-                    } else {
-                        genres = List.of();
+                        final List<String> genres;
+                        if (parts.length > GENRES_INDEX && !parts[GENRES_INDEX].isBlank()) {
+                            genres = Arrays.asList(parts[GENRES_INDEX].trim().split(";"));
+                        } else {
+                            genres = List.of();
+                        }
+
+                        // --- LOGICA PER I COLLABORATORI ---
+                        final List<Integer> collabArtistCodes = new ArrayList<>();
+                        final int COLLAB_INDEX = GENRES_INDEX + 1; 
+                        
+                        if (parts.length > COLLAB_INDEX && !parts[COLLAB_INDEX].isBlank()) {
+                            final String[] collabParts = parts[COLLAB_INDEX].trim().split(";");
+                            for (final String collabStr : collabParts) {
+                                if (!collabStr.isBlank()) {
+                                    collabArtistCodes.add(Integer.parseInt(collabStr.trim()));
+                                }
+                            }
+                        }
+
+                        songList.add(new SongInput(
+                            songTitle,
+                            duration,
+                            trackNumber,
+                            description,
+                            artistCodeForSong,
+                            genres,
+                            collabArtistCodes
+                        ));
+                        
+                    } catch (NumberFormatException e) {
+                        // Lanciamo una DAOException per uniformarci al resto del progetto
+                        throw new DAOException("Errore nel formato dei numeri nella riga: '" + line + "'. Assicurati di inserire numeri validi per Durata, Traccia, Artista e Collab.", e);
                     }
-
-                    songList.add(new SongInput(
-                        songTitle,
-                        duration,
-                        description,
-                        trackNumber,
-                        artistCodeForSong,
-                        genres
-                    ));
+                } else {
+                    // Opzionale: lancia un errore anche se la riga non ha abbastanza campi
+                    throw new DAOException("Riga non valida (mancano campi): '" + line + "'. Controlla che ci siano almeno 4 campi separati da virgola.");
                 }
             }
         }

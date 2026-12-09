@@ -14,7 +14,7 @@ public final class SongInput {
     private final int trackNumber;
     private final int artistCodeForSong;
     private final List<String> genres;
-
+    private final List<Integer> collabArtistCodes;
     /**
      * Constructs a new SongInput instance.
      *
@@ -24,21 +24,26 @@ public final class SongInput {
      * @param trackNumber the track number.
      * @param artistCodeForSong the artist code.
      * @param genres the list of genres.
+     * @param collabArtistCodes the collaborators artist code.
      */
     public SongInput(
+            /*ORDER TYPE PROBLEM QUERRY
+            T-D-NT-DS-CA-LG*/
             final String title,
             final int duration,
-            final String description,
             final int trackNumber,
+            final String description,
             final int artistCodeForSong,
-            final List<String> genres
+            final List<String> genres,
+            final List<Integer> collabArtistCodes
     ) {
         this.title = title == null ? "" : title;
         this.duration = duration;
-        this.description = description == null ? "" : description;
         this.trackNumber = trackNumber;
+        this.description = description == null ? "" : description;
         this.artistCodeForSong = artistCodeForSong;
         this.genres = genres == null ? List.of() : List.copyOf(genres);
+        this.collabArtistCodes= collabArtistCodes == null ? List.of() : List.copyOf(collabArtistCodes);
     }
 
     /**
@@ -94,6 +99,14 @@ public final class SongInput {
     public List<String> getGenres() {
         return List.copyOf(genres);
     }
+    /**
+     * Returns the list of the collaborators artist codes
+     * 
+     * @return the list of artist codes for the collaborators.
+     */
+    public List<Integer> getCollabArtistCodes() { 
+        return collabArtistCodes; 
+    }
 
     @Override
     public boolean equals(final Object other) {
@@ -115,7 +128,7 @@ public final class SongInput {
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.title, this.duration, this.description, 
-                            this.trackNumber, this.artistCodeForSong, this.genres);
+        return Objects.hash(this.title, this.duration, this.trackNumber,
+                            this.description,this.artistCodeForSong, this.genres);
     }
 }

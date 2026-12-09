@@ -609,7 +609,7 @@ public final class DBModel implements Model {
     }
 
     @Override
-    public Artist getArtistByCode(final int artistCode) {
+    public Artist.DAO.ArtistProfile getArtistByCode(final int artistCode) {
         return Artist.DAO.getByCode(this.connection, artistCode);
     }
 

@@ -6,12 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+
 /**
  * Represents an Album entity.
  */
 public final class Album {
     private static final String ALBUM_TITLE = "TitoloAlbum";
     private static final String AVERAGE_RATING = "MediaVoti";
+    private static final String ALBUM_TYPE = "TipoAlbum";
 
     private final int albumCode;
     private final int artistCode;
@@ -223,8 +225,10 @@ public final class Album {
                         songInput.getDescription(),
                         songInput.getTrackNumber(),
                         songInput.getArtistCodeForSong(),
+                        songInput.getCollabArtistCodes(),
                         songInput.getGenres(),
-                        releaseDate
+                        releaseDate,
+                        false
                     );
                 }
 
@@ -236,7 +240,7 @@ public final class Album {
                 connection.commit();
                 return albumCode;
 
-            } catch (final SQLException e) {
+            } catch (final Exception e) {
 
                 try {
                     connection.rollback();
@@ -407,6 +411,26 @@ public final class Album {
             return albums;
         }
 
+        /**
+         * Retrieves partial information about an artist's albums.
+         * 
+         * @param connection the database connection.
+         * 
+         * @return a list of string representing an artist's albums.
+         */
+        public static List<String> getAlbumsByArtist(Connection connection, int artistCode) {
+            final List<String> albums = new ArrayList<>();
+            try (var statement = DAOUtils.prepare(connection, Queries.ALBUM_SMALL, artistCode);
+                 var resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                    albums.add("Album: " + resultSet.getString(ALBUM_TITLE) 
+                                + " - TipoAlbum: " + resultSet.getString(ALBUM_TYPE));
+                    }
+            }catch (final SQLException e) {
+                throw new DAOException(e);
+            }
+            return albums;
+        }
         /**
          * Container class for complete album info, artist name, and its tracklist.
          */

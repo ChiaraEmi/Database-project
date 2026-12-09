@@ -31,6 +31,7 @@ public final class Artist {
     private final int startYear;
     private final String artistType;
 
+
     /**
      * Constructs a new Artist instance.
      *
@@ -338,30 +339,44 @@ public final class Artist {
         }
 
         /**
-         * Retrieves an artist's profile by their exact code.
+         * Retrieves an artist's profile by their exact code. OCCCCCHIOOOOO!!!!!!!!!!
+         * --DEVE RICHIAMARE METODO DAO DI FOLLOW
          *
          * @param connection the database connection.
          * @param artistCode the artist code.
          * 
          * @return the Artist instance, or null if not found.
          */
-        public static Artist getByCode(final Connection connection, final int artistCode) {
+        public static ArtistProfile getByCode(final Connection connection, final int artistCode) {
             try (var statement = DAOUtils.prepare(connection, Queries.SELECT_ARTIST_BY_CODE, artistCode);
                  var resultSet = statement.executeQuery()) {
+                     if (resultSet.next()) {
+                        Artist artist = new Artist(
+                            resultSet.getInt(ARTIST_CODE),
+                            resultSet.getString(NOME_ARTE_LITERAL),
+                            resultSet.getString("Nome"),
+                            resultSet.getString("Cognome"),
+                            resultSet.getDate("DataNascita") != null 
+                            ? resultSet.getDate("DataNascita").toLocalDate() : null,
+                            resultSet.getString("PaeseProvenienza"),
+                            resultSet.getString("Biografia"),
+                            resultSet.getInt("AnnoInizioAttivita"),
+                            resultSet.getString("TipoArtista")
+                        );
 
-                if (resultSet.next()) {
-                    return new Artist(
-                        resultSet.getInt(ARTIST_CODE),
-                        resultSet.getString(NOME_ARTE_LITERAL),
-                        resultSet.getString("Nome"),
-                        resultSet.getString("Cognome"),
-                        resultSet.getDate("DataNascita") != null 
-                        ? resultSet.getDate("DataNascita").toLocalDate() : null,
-                        resultSet.getString("PaeseProvenienza"),
-                        resultSet.getString("Biografia"),
-                        resultSet.getInt("AnnoInizioAttivita"),
-                        resultSet.getString("TipoArtista")
-                    );
+                    var followers=Follow.DAO.getFollowers(connection, artistCode);
+                    
+                    List<String> albums = List.of();
+                    List<String> podcasts = List.of();
+
+                    if(artist.getArtistType().equals("Autore Podcast")){
+                        podcasts=Podcast.DAO.PodcastsList(connection, artistCode);
+                    } else {
+                        albums=Album.DAO.getAlbumsByArtist(connection, artistCode);
+                    }
+                    
+                    return new ArtistProfile(artist, followers, albums, podcasts);
+
                 }
             } catch (final SQLException e) {
                 LOG.log(Level.SEVERE, "Errore durante il recupero dell'artista per codice", e);
@@ -398,36 +413,57 @@ public final class Artist {
         }
 
         /**
-         * Retrieves a list of albums matching a partial name.
-         *
-         * @param connection the database connection.
-         * @param query the partial album title query string.
-         * 
-         * @return a list of matching albums.
-         */
-        public static List<Album> getByPartialTitle(final Connection connection, final String query) {
-            final List<Album> albums = new ArrayList<>();
-            final String searchPattern = PERCENT_SIGN + (query != null ? query : "") + PERCENT_SIGN;
+         * Container class for an ArtistProfile view, artist name, and its tracklist.
+        **/
+        public static final class ArtistProfile {
+            private final Artist artist;
+            private final int followers;
+            private final List<String> albums;
+            private final List<String> podcasts;
 
-            try (var statement = DAOUtils.prepare(connection, Queries.SELECT_ALBUMS_BY_NAME, searchPattern);
-                 var resultSet = statement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    albums.add(new Album(
-                        resultSet.getInt("CodiceAlbum"),
-                        resultSet.getInt(ARTIST_CODE),
-                        resultSet.getString("TipoAlbum"),
-                        resultSet.getString("TitoloAlbum"),
-                        resultSet.getString("AnnoPubblicazione"),
-                        resultSet.getString("CasaDiscografica"),
-                        resultSet.getDouble("MediaVoti"),
-                        resultSet.getInt("DurataTotale")
-                    ));
-                }
-            } catch (final SQLException e) {
-                throw new DAOException(e);
+            public ArtistProfile(Artist artist, int followers, List<String> albums, List<String> podcasts) {
+            this.artist = artist;
+            this.followers = followers;
+            this.albums = albums;
+            this.podcasts = podcasts;
             }
-            return albums;
+
+            /**
+             * Returns Artist general info
+             * 
+             * @return the general artist information.
+             */
+            public Artist getArtist() { 
+                return artist;
+            }
+
+            /**
+             * Returns the number of followers
+             * 
+             * @return the number of followers an artist have.
+             */
+            public int getFollowers() { 
+                return followers; 
+            }
+            
+            /**
+             * Returns information about an artist albums
+             * 
+             * @return string representating the albums a musician has.
+             */
+            public List<String> getAlbums() { 
+                return albums; 
+            }
+
+            /**
+             * Returns information about podcasts where an Artist participates
+             * 
+             * @return string representating the podcast where an artist participates.
+             */
+            public List<String> getPodcasts() {
+                 return podcasts;
+            }
         }
+
     }
 }

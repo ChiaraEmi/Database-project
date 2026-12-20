@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-
 /**
  * Represents an Album entity.
  */
@@ -178,6 +177,7 @@ public final class Album {
          * @param releaseDate the release year.
          * @param recordCompany the record company.
          * @param songs the list of songs to insert.
+         * 
          * @return the generated album code.
          */
         public static int insertAlbumWithSongs(final Connection connection, final int artistCode, 
@@ -280,7 +280,7 @@ public final class Album {
                         album = new Album(
                             resultSet.getInt("CodiceAlbum"),
                             resultSet.getInt("CodiceArtista"),
-                            resultSet.getString("TipoAlbum"),
+                            resultSet.getString(ALBUM_TYPE),
                             resultSet.getString(ALBUM_TITLE),
                             resultSet.getString("DataPubblicazione"),
                             resultSet.getString("CasaDiscografica"),
@@ -326,7 +326,7 @@ public final class Album {
                     albums.add(new Album(
                         resultSet.getInt("CodiceAlbum"),
                         resultSet.getInt("CodiceArtista"),
-                        resultSet.getString("TipoAlbum"),
+                        resultSet.getString(ALBUM_TYPE),
                         resultSet.getString(ALBUM_TITLE),
                         resultSet.getString("DataPubblicazione"),
                         resultSet.getString("CasaDiscografica"),
@@ -415,10 +415,11 @@ public final class Album {
          * Retrieves partial information about an artist's albums.
          * 
          * @param connection the database connection.
+         * @param artistCode the artist code.
          * 
          * @return a list of string representing an artist's albums.
          */
-        public static List<String> getAlbumsByArtist(Connection connection, int artistCode) {
+        public static List<String> getAlbumsByArtist(final Connection connection, final int artistCode) {
             final List<String> albums = new ArrayList<>();
             try (var statement = DAOUtils.prepare(connection, Queries.ALBUM_SMALL, artistCode);
                  var resultSet = statement.executeQuery()) {
@@ -426,11 +427,12 @@ public final class Album {
                     albums.add("Album: " + resultSet.getString(ALBUM_TITLE) 
                                 + " - TipoAlbum: " + resultSet.getString(ALBUM_TYPE));
                     }
-            }catch (final SQLException e) {
+            } catch (final SQLException e) {
                 throw new DAOException(e);
             }
             return albums;
         }
+
         /**
          * Container class for complete album info, artist name, and its tracklist.
          */

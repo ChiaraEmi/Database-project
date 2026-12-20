@@ -31,7 +31,6 @@ public final class Artist {
     private final int startYear;
     private final String artistType;
 
-
     /**
      * Constructs a new Artist instance.
      *
@@ -351,7 +350,7 @@ public final class Artist {
             try (var statement = DAOUtils.prepare(connection, Queries.SELECT_ARTIST_BY_CODE, artistCode);
                  var resultSet = statement.executeQuery()) {
                      if (resultSet.next()) {
-                        Artist artist = new Artist(
+                        final Artist artist = new Artist(
                             resultSet.getInt(ARTIST_CODE),
                             resultSet.getString(NOME_ARTE_LITERAL),
                             resultSet.getString("Nome"),
@@ -364,19 +363,18 @@ public final class Artist {
                             resultSet.getString("TipoArtista")
                         );
 
-                    var followers=Follow.DAO.getFollowers(connection, artistCode);
-                    
+                    final var followers = Follow.DAO.getFollowers(connection, artistCode);
+
                     List<String> albums = List.of();
                     List<String> podcasts = List.of();
 
-                    if(artist.getArtistType().equals("Autore Podcast")){
-                        podcasts=Podcast.DAO.PodcastsList(connection, artistCode);
+                    if ("Autore Podcast".equals(artist.getArtistType())) {
+                        podcasts = Podcast.DAO.podcastsList(connection, artistCode);
                     } else {
-                        albums=Album.DAO.getAlbumsByArtist(connection, artistCode);
+                        albums = Album.DAO.getAlbumsByArtist(connection, artistCode);
                     }
-                    
-                    return new ArtistProfile(artist, followers, albums, podcasts);
 
+                    return new ArtistProfile(artist, followers, albums, podcasts);
                 }
             } catch (final SQLException e) {
                 LOG.log(Level.SEVERE, "Errore durante il recupero dell'artista per codice", e);
@@ -414,22 +412,31 @@ public final class Artist {
 
         /**
          * Container class for an ArtistProfile view, artist name, and its tracklist.
-        **/
+         */
         public static final class ArtistProfile {
             private final Artist artist;
             private final int followers;
             private final List<String> albums;
             private final List<String> podcasts;
 
-            public ArtistProfile(Artist artist, int followers, List<String> albums, List<String> podcasts) {
-            this.artist = artist;
-            this.followers = followers;
-            this.albums = albums;
-            this.podcasts = podcasts;
+            /**
+             * Holds profile details for an artist, including follower count and associated albums or podcasts.
+             * 
+             * @param artist the artist entity.
+             * @param followers the follower count.
+             * @param albums the list of album names associated with the artist.
+             * @param podcasts the list of podcast names associated with the artist.
+             */
+            public ArtistProfile(final Artist artist, final int followers, 
+                                final List<String> albums, final List<String> podcasts) {
+                this.artist = artist;
+                this.followers = followers;
+                this.albums = albums;
+                this.podcasts = podcasts;
             }
 
             /**
-             * Returns Artist general info
+             * Returns Artist general info.
              * 
              * @return the general artist information.
              */
@@ -438,16 +445,16 @@ public final class Artist {
             }
 
             /**
-             * Returns the number of followers
+             * Returns the number of followers.
              * 
              * @return the number of followers an artist have.
              */
             public int getFollowers() { 
                 return followers; 
             }
-            
+
             /**
-             * Returns information about an artist albums
+             * Returns information about an artist albums.
              * 
              * @return string representating the albums a musician has.
              */
@@ -456,7 +463,7 @@ public final class Artist {
             }
 
             /**
-             * Returns information about podcasts where an Artist participates
+             * Returns information about podcasts where an Artist participates.
              * 
              * @return string representating the podcast where an artist participates.
              */

@@ -5,20 +5,19 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Locale.Category;
 
 /**
  * Represents a Podcast entity.
  */
 public final class Podcast {
 
+    private static final String PODCAST_TITLE = "NomePodcast";
+    private static final String CATEGORY = "Categoria";
     private final int podcastCode;
     private final int artistCode;
     private final String name;
     private final String description;
     private final String category;
-    private static final String PODCAST_TITLE = "NomePodcast";
-    private static final String CATEGORY = "Categoria";
 
     /**
      * Constructs a new Podcast instance.
@@ -167,7 +166,7 @@ public final class Podcast {
          * @return a list of all podcasts.
          */
         public static List<Podcast> selectAll(final Connection connection) {
-            final List<Podcast> podcasts = new java.util.ArrayList<>();
+            final List<Podcast> podcasts = new ArrayList<>();
             try (
                 var statement = connection.prepareStatement(Queries.SELECT_ALL_PODCASTS);
                 var resultSet = statement.executeQuery();
@@ -188,19 +187,22 @@ public final class Podcast {
         }
 
         /**
-         * Retrieves a list of podcast where the artist participate  
-         * @param connection the database connection
-         * @return a list of string representing the podcasts where an artist participates
+         * Retrieves a list of podcast where the artist participate.
+         * 
+         * @param connection the database connection.
+         * @param artistCode the artist code.
+         * 
+         * @return a list of string representing the podcasts where an artist participates.
          */
-        public static List<String> PodcastsList(final Connection connection,int artistCode) {
+        public static List<String> podcastsList(final Connection connection, final int artistCode) {
               final List<String> podcasts = new ArrayList<>();
-            try (var statement = DAOUtils.prepare(connection, Queries.SELECT_PODCAST_, artistCode);
+            try (var statement = DAOUtils.prepare(connection, Queries.SELECT_PODCAST, artistCode);
                  var resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                     podcasts.add("Podcast: " + resultSet.getString(PODCAST_TITLE) 
                                 + " - Categoria: " + resultSet.getString(CATEGORY));
                     }
-            }catch (final SQLException e) {
+            } catch (final SQLException e) {
                 throw new DAOException(e);
             }
             return podcasts;

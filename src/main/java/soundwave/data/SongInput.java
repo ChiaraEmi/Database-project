@@ -15,6 +15,7 @@ public final class SongInput {
     private final int artistCodeForSong;
     private final List<String> genres;
     private final List<Integer> collabArtistCodes;
+
     /**
      * Constructs a new SongInput instance.
      *
@@ -43,7 +44,7 @@ public final class SongInput {
         this.description = description == null ? "" : description;
         this.artistCodeForSong = artistCodeForSong;
         this.genres = genres == null ? List.of() : List.copyOf(genres);
-        this.collabArtistCodes= collabArtistCodes == null ? List.of() : List.copyOf(collabArtistCodes);
+        this.collabArtistCodes = collabArtistCodes == null ? List.of() : List.copyOf(collabArtistCodes);
     }
 
     /**
@@ -99,8 +100,9 @@ public final class SongInput {
     public List<String> getGenres() {
         return List.copyOf(genres);
     }
+
     /**
-     * Returns the list of the collaborators artist codes
+     * Returns the list of the collaborators artist codes.
      * 
      * @return the list of artist codes for the collaborators.
      */
@@ -129,6 +131,6 @@ public final class SongInput {
     @Override
     public int hashCode() {
         return Objects.hash(this.title, this.duration, this.trackNumber,
-                            this.description,this.artistCodeForSong, this.genres);
+                            this.description, this.artistCodeForSong, this.genres);
     }
 }

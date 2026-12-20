@@ -1126,10 +1126,10 @@ public final class ControllerImpl implements Controller {
 
                         // --- LOGICA PER I COLLABORATORI ---
                         final List<Integer> collabArtistCodes = new ArrayList<>();
-                        final int COLLAB_INDEX = GENRES_INDEX + 1; 
-                        
-                        if (parts.length > COLLAB_INDEX && !parts[COLLAB_INDEX].isBlank()) {
-                            final String[] collabParts = parts[COLLAB_INDEX].trim().split(";");
+                        final int collabIndex = GENRES_INDEX + 1; 
+
+                        if (parts.length > collabIndex && !parts[collabIndex].isBlank()) {
+                            final String[] collabParts = parts[collabIndex].trim().split(";");
                             for (final String collabStr : collabParts) {
                                 if (!collabStr.isBlank()) {
                                     collabArtistCodes.add(Integer.parseInt(collabStr.trim()));
@@ -1146,14 +1146,16 @@ public final class ControllerImpl implements Controller {
                             genres,
                             collabArtistCodes
                         ));
-                        
-                    } catch (NumberFormatException e) {
+
+                    } catch (final NumberFormatException e) {
                         // Lanciamo una DAOException per uniformarci al resto del progetto
-                        throw new DAOException("Errore nel formato dei numeri nella riga: '" + line + "'. Assicurati di inserire numeri validi per Durata, Traccia, Artista e Collab.", e);
+                        throw new DAOException("Errore nel formato dei numeri nella riga: '" + line 
+                            + "'. Assicurati di inserire numeri validi per Durata, Traccia, Artista e Collab.", e);
                     }
                 } else {
                     // Opzionale: lancia un errore anche se la riga non ha abbastanza campi
-                    throw new DAOException("Riga non valida (mancano campi): '" + line + "'. Controlla che ci siano almeno 4 campi separati da virgola.");
+                    throw new DAOException("Riga non valida (mancano campi): '" + line 
+                        + "'. Controlla che ci siano almeno 4 campi separati da virgola.");
                 }
             }
         }

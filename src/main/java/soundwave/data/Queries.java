@@ -620,7 +620,7 @@ public final class Queries {
         WHERE A.CodiceAlbum= ?
         ORDER BY B.NumeroTraccia ASC
         """;
-    
+
     public static final String ALBUM_SMALL =
     """
        SELECT TitoloAlbum, TipoAlbum
@@ -654,7 +654,7 @@ public final class Queries {
         WHERE Art.CodiceArtista = ?;
         """;
 
-    public static final String SELECT_PODCAST_=       
+    public static final String SELECT_PODCAST =
         """
         SELECT Pod.* 
         FROM Podcast POD

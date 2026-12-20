@@ -882,7 +882,7 @@ public final class ViewImpl extends JFrame implements View {
 
     @Override
     //modificare in USER PANEL o qua
-    public void showArtistProfile(final ArtistProfile artist){
+    public void showArtistProfile(final ArtistProfile artist) {
         final StringBuilder sb = new StringBuilder(150);
         sb.append("Nome d'arte: ").append(artist.getArtist().getStageName()).append(NEW_LINE)
           .append("Followers: ").append(artist.getFollowers()).append(NEW_LINE)
@@ -895,7 +895,6 @@ public final class ViewImpl extends JFrame implements View {
           .append("Tipo Artista: ").append(artist.getArtist().getArtistType()).append(NEW_LINE)
           .append("Albums: ").append(artist.getAlbums()).append(NEW_LINE)
           .append("Podcasts: ").append(artist.getPodcasts()).append(NEW_LINE);
-
 
         JOptionPane.showMessageDialog(
             this,

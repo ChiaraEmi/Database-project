@@ -107,8 +107,10 @@ public final class Song {
          * @param description the description.
          * @param trackNumber the track number.
          * @param artistCode the artist code who sings the song.
+         * @param collabArtistCodes the collaborating artists.
          * @param genres the list of genres.
          * @param releaseDate the release date.
+         * @param manageTransaction whether this method manages the transaction.
          * 
          * @return the generated song code.
          */
@@ -121,10 +123,10 @@ public final class Song {
                                  final boolean manageTransaction) {
             boolean autoCommit = true;
             try {
-                // Se gestita dal metodo la transazione, salvo l'autoCommit e lo disattivo
-                if(manageTransaction){
-                autoCommit = connection.getAutoCommit();
-                connection.setAutoCommit(false);
+                    // Se gestita dal metodo la transazione, salvo l'autoCommit e lo disattivo
+                    if (manageTransaction) {
+                    autoCommit = connection.getAutoCommit();
+                    connection.setAutoCommit(false);
                 }
 
                 final int contentCode = Content.DAO.insert(connection, title, duration, description, "Brano", releaseDate);
@@ -133,13 +135,14 @@ public final class Song {
                                                         albumCode, trackNumber)) {
                     statement.executeUpdate();
                 }
-                
-                //Artista Principale
+
+                // Artista Principale
                 try (var statement = DAOUtils.prepare(connection, Queries.INSERT_CANTARE, artistCode, contentCode)) {
                     statement.executeUpdate();
                 }
+
                 // Inserimento collaboratori
-                 if (collabArtistCodes != null) {
+                if (collabArtistCodes != null) {
                     for (final int collabCode : collabArtistCodes) {
                         if (collabCode != artistCode) {
                             try (var statement = DAOUtils.prepare(connection, Queries.INSERT_CANTARE, collabCode, contentCode)) {
@@ -148,6 +151,7 @@ public final class Song {
                         }
                     }
                 }
+
                 for (final var genre : genres) {
                     try (var genreStmt = DAOUtils.prepare(connection, Queries.INSERT_GENRE_IF_NOT_EXISTS, genre)) {
                         genreStmt.executeUpdate();
@@ -157,15 +161,15 @@ public final class Song {
                     }
                 }
 
-                //Commit solo se la transazione è gestita dal metodo
-                if(manageTransaction){
+                // Commit solo se la transazione è gestita dal metodo
+                if (manageTransaction) {
                     connection.commit();
                 }
 
                 return contentCode;
 
             } catch (final Exception e) {
-                if(manageTransaction){
+                if (manageTransaction) {
                     try {
                         connection.rollback();
                     } catch (final SQLException rollbackEx) {
@@ -174,8 +178,9 @@ public final class Song {
                 }
                 throw new DAOException(e);
             } finally {
+
                 //Ripristino autoCommit solo se è stato modificato dal metodo 
-                if(manageTransaction){
+                if (manageTransaction) {
                     try {
                         connection.setAutoCommit(autoCommit);
                     } catch (final SQLException ignored) {

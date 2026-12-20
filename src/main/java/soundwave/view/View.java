@@ -10,7 +10,6 @@ import soundwave.data.Plan;
 import soundwave.data.Podcast;
 import soundwave.data.User;
 
-
 /**
  * Represents a view architectural component of the application.
  */

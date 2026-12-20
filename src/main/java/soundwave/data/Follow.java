@@ -11,11 +11,11 @@ import java.util.logging.Logger;
  */
 public final class Follow {
 
+    private static final int NONE = 0;
     private final String username;
     private final int artistCode;
     private final LocalDate startDate;
     private final LocalDate endDate;
-    private static final int none=0;
 
     /**
      * Constructs a new Follow entity.
@@ -110,14 +110,13 @@ public final class Follow {
             try (var statement = DAOUtils.prepare(connection, Queries.GET_ARTIST_FOLLOWERS, artistCode);
                 var resultSet = statement.executeQuery()) {
                  if (resultSet.next()) {
-                    final int  ArtistFollowers = resultSet.getInt("Followers");
-                    return ArtistFollowers;
-                }       
+                    return resultSet.getInt("Followers");
+                }
             } catch (final SQLException e) {
                 LOG.log(Level.SEVERE, "Errore durante il recupero dei followers");
                 throw new DAOException(e);
             }
-            return none;
+            return NONE;
         }
 
         /**

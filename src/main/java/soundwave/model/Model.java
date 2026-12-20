@@ -111,6 +111,7 @@ public interface Model {
      * Inserts a new album along with its songs, artists, and genres into the system (OP 8).
      *
      * @param artistCode the code of the main artist/band of the album.
+     * @param albumType the type of the album.
      * @param title the title of the album.
      * @param releaseDate the release date.
      * @param recordCompany the record company name.
@@ -118,7 +119,8 @@ public interface Model {
      * 
      * @return the generated album code.
      */
-    int insertAlbumWithSongs(int artistCode, String albumType, String title, String releaseDate, String recordCompany, List<SongInput> songs);
+    int insertAlbumWithSongs(int artistCode, String albumType, String title, 
+                            String releaseDate, String recordCompany, List<SongInput> songs);
 
     /**
      * Retrieves all artists authorized as album authors.

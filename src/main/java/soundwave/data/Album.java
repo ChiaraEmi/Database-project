@@ -14,6 +14,11 @@ public final class Album {
     private static final String AVERAGE_RATING = "MediaVoti";
     private static final String ALBUM_TYPE = "TipoAlbum";
 
+    private static final int EP_MIN_SONGS = 3;
+    private static final int EP_MAX_SONGS = 6;
+    private static final int LP_MIN_SONGS = 7;
+    private static final int LP_MAX_SONGS = 12;
+
     private final int albumCode;
     private final int artistCode;
     private final String albumType;
@@ -165,14 +170,15 @@ public final class Album {
      * Returns the minimum and maximum number of songs allowed for the given album type.
      *
      * @param albumType the album type ("Singolo", "EP" or "LP").
+     * 
      * @return an array of two integers {@code {min, max}}.
      */
     public static int[] limitsFor(final String albumType) {
         return switch (albumType == null ? "" : albumType) {
             case "Singolo" -> new int[]{1, 1};
-            case "EP"      -> new int[]{3, 6};
-            case "LP"      -> new int[]{7, 12};
-            default        -> new int[]{1, 1};
+            case "EP" -> new int[]{EP_MIN_SONGS, EP_MAX_SONGS};
+            case "LP" -> new int[]{LP_MIN_SONGS, LP_MAX_SONGS};
+            default -> new int[]{1, 1};
         };
     }
 
@@ -188,6 +194,7 @@ public final class Album {
          *
          * @param connection the database connection.
          * @param artistCode the artist code.
+         * @param albumType the album type.
          * @param title the album title.
          * @param releaseDate the release year.
          * @param recordCompany the record company.

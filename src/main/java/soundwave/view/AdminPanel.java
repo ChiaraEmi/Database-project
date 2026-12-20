@@ -214,7 +214,7 @@ public final class AdminPanel extends JPanel {
     /**
      * Creates the form panel for inserting albums and songs.
      * Song editing is delegated to a separate modal dialog opened by the "Gestisci Brani" button, keeping this tab compact.
-     *  
+     *
      * @return the album form panel.
      */
     private JPanel createAlbumFormPanel() {
@@ -243,21 +243,33 @@ public final class AdminPanel extends JPanel {
         this.comboAlbumArtist.addActionListener(e -> updateAlbumArtistCodeLabel());
 
         int row = 0;
-        addSectionHeader(panel, gbc, row++, "Inserimento Album e Brani Correlati");
-        addFormComboField(panel, gbc, row++, "Artista Album:", this.comboAlbumArtist);
-        gbc.gridx = 1; gbc.gridy = row++;
+        addSectionHeader(panel, gbc, row, "Inserimento Album e Brani Correlati");
+        row++;
+        addFormComboField(panel, gbc, row, "Artista Album:", this.comboAlbumArtist);
+        row++;
+        gbc.gridx = 1; 
+        gbc.gridy = row;
         panel.add(this.lblAlbumArtistCode, gbc);
-        addFormField(panel, gbc, row++, "Titolo Album:", this.txtAlbumTitle);
-        addFormField(panel, gbc, row++, "Data Pubblicazione (YYYY-MM-DD):", this.txtAlbumReleaseDate);
-        addFormField(panel, gbc, row++, "Casa Discografica:", this.txtAlbumLabel);
-        addFormComboField(panel, gbc, row++, "Tipo Album:", this.comboAlbumType);
-        gbc.gridx = 0; gbc.gridy = row;
+        row++;
+        addFormField(panel, gbc, row, "Titolo Album:", this.txtAlbumTitle);
+        row++;
+        addFormField(panel, gbc, row, "Data Pubblicazione (YYYY-MM-DD):", this.txtAlbumReleaseDate);
+        row++;
+        addFormField(panel, gbc, row, "Casa Discografica:", this.txtAlbumLabel);
+        row++;
+        addFormComboField(panel, gbc, row, "Tipo Album:", this.comboAlbumType);
+        row++;
+        gbc.gridx = 0; 
+        gbc.gridy = row;
         panel.add(new JLabel("Brani:"), gbc);
-        gbc.gridx = 1; gbc.gridy = row++;
+        gbc.gridx = 1; 
+        gbc.gridy = row;
         panel.add(this.lblSongsCounter, gbc);
-        addCenteredButton(panel, gbc, row++, this.btnManageSongs);
+        row++;
+        addCenteredButton(panel, gbc, row, this.btnManageSongs);
+        row++;
         this.btnSaveAlbum.setEnabled(false);
-        addCenteredButton(panel, gbc, row++, this.btnSaveAlbum);
+        addCenteredButton(panel, gbc, row, this.btnSaveAlbum);
         return panel;
     }
 
@@ -570,9 +582,9 @@ public final class AdminPanel extends JPanel {
     }
 
     /**
-    * Updates the label that shows the code of the currently selected album artist.
-    * This gives visual confirmation of the exact artist instance being linked to the album.
-    */
+     * Updates the label that shows the code of the currently selected album artist.
+     * This gives visual confirmation of the exact artist instance being linked to the album.
+     */
     private void updateAlbumArtistCodeLabel() {
         final Artist selected = (Artist) this.comboAlbumArtist.getSelectedItem();
         if (selected == null) {

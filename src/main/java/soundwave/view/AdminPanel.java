@@ -9,6 +9,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -51,7 +52,6 @@ public final class AdminPanel extends JPanel {
     private static final int BUTTON_WIDTH = 220;
     private static final int BUTTON_HEIGHT = 32;
     private static final int INSET_GAP = 8;
-    private static final int DEFAULT_SONGS_ROWS = 5;
     private static final int DEFAULT_PADDING = 5;
 
     // --- Campi di testo per Inserimento Artista (OP 7) ---
@@ -70,7 +70,11 @@ public final class AdminPanel extends JPanel {
     private final JTextField txtAlbumTitle = new JTextField(FIELD_COLUMNS);
     private final JTextField txtAlbumReleaseDate = new JTextField(FIELD_COLUMNS);
     private final JTextField txtAlbumLabel = new JTextField(FIELD_COLUMNS);
-    private final JTextArea txtAlbumSongsInput = new JTextArea(DEFAULT_SONGS_ROWS, 40);
+    private final JComboBox<String> comboAlbumType = new JComboBox<>(new String[]{"Singolo", "EP", "LP"});
+
+    private final JLabel lblAlbumArtistCode = new JLabel("Nessun artista selezionato");
+    private final JLabel lblSongsCounter = new JLabel("Brani: 0");
+    private final JButton btnManageSongs = new JButton("Gestisci Brani...");
     private final JButton btnSaveAlbum = new JButton("Salva Album");
 
     // --- Campi di testo per inserimento Podcast (OP 9) ---
@@ -209,7 +213,8 @@ public final class AdminPanel extends JPanel {
 
     /**
      * Creates the form panel for inserting albums and songs.
-     *
+     * Song editing is delegated to a separate modal dialog opened by the "Gestisci Brani" button, keeping this tab compact.
+     *  
      * @return the album form panel.
      */
     private JPanel createAlbumFormPanel() {
@@ -217,6 +222,8 @@ public final class AdminPanel extends JPanel {
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(INSET_GAP, INSET_GAP, INSET_GAP, INSET_GAP);
         gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
 
         this.comboAlbumArtist.setRenderer(new javax.swing.DefaultListCellRenderer() {
             private static final long serialVersionUID = 1L;
@@ -227,48 +234,30 @@ public final class AdminPanel extends JPanel {
                     final boolean isSelected, final boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Artist) {
-                    setText(((Artist) value).getStageName());
+                    final Artist a = (Artist) value;
+                    setText(a.getStageName() + "  (ID " + a.getArtistCode() + ")");
                 }
                 return this;
             }
         });
+        this.comboAlbumArtist.addActionListener(e -> updateAlbumArtistCodeLabel());
 
         int row = 0;
-        addSectionHeader(panel, gbc, row, "Inserimento Album e Brani Correlati");
-        row++;
-        addFormComboField(panel, gbc, row, "Artista Album:", this.comboAlbumArtist);
-        row++;
-        addFormField(panel, gbc, row, "Titolo Album:", this.txtAlbumTitle);
-        row++;
-        addFormField(panel, gbc, row, "Data Pubblicazione (YYYY-MM-DD):", this.txtAlbumReleaseDate);
-        row++;
-        addFormField(panel, gbc, row, "Casa Discografica:", this.txtAlbumLabel);
-        row++;
-
-        // --- Sezione Elenco Brani con Istruzioni ---
-        gbc.gridx = 0;
-        gbc.gridy = row;
-        panel.add(new JLabel("Elenco Brani:"), gbc);
-
-        gbc.gridx = 1;
-        this.txtAlbumSongsInput.setLineWrap(true);
-        this.txtAlbumSongsInput.setWrapStyleWord(true);
-        panel.add(new JScrollPane(this.txtAlbumSongsInput), gbc);
-        row++;
-
-        // Riga aggiuntiva per le istruzioni sul formato
-        gbc.gridx = 1;
-        gbc.gridy = row;
-        final JLabel formatHelpLabel = new JLabel("<html><small style='color:gray;'>"
-                                                + "<b>Regola:</b> Inserisci una sola riga per ogni brano.<br>"
-                                                + "<b>Formato:</b> Titolo, Durata(s), N.Traccia, Descrizione, "
-                                                + "CodiceArtista, Genere1;Genere2<br>"
-                                                + "(es. Sunshine, 210, 1, Brano estivo, 5, Pop;Dance)"
-                                                + "</small></html>");
-        panel.add(formatHelpLabel, gbc);
-        row++;
-
-        addCenteredButton(panel, gbc, row, this.btnSaveAlbum);
+        addSectionHeader(panel, gbc, row++, "Inserimento Album e Brani Correlati");
+        addFormComboField(panel, gbc, row++, "Artista Album:", this.comboAlbumArtist);
+        gbc.gridx = 1; gbc.gridy = row++;
+        panel.add(this.lblAlbumArtistCode, gbc);
+        addFormField(panel, gbc, row++, "Titolo Album:", this.txtAlbumTitle);
+        addFormField(panel, gbc, row++, "Data Pubblicazione (YYYY-MM-DD):", this.txtAlbumReleaseDate);
+        addFormField(panel, gbc, row++, "Casa Discografica:", this.txtAlbumLabel);
+        addFormComboField(panel, gbc, row++, "Tipo Album:", this.comboAlbumType);
+        gbc.gridx = 0; gbc.gridy = row;
+        panel.add(new JLabel("Brani:"), gbc);
+        gbc.gridx = 1; gbc.gridy = row++;
+        panel.add(this.lblSongsCounter, gbc);
+        addCenteredButton(panel, gbc, row++, this.btnManageSongs);
+        this.btnSaveAlbum.setEnabled(false);
+        addCenteredButton(panel, gbc, row++, this.btnSaveAlbum);
         return panel;
     }
 
@@ -581,6 +570,19 @@ public final class AdminPanel extends JPanel {
     }
 
     /**
+    * Updates the label that shows the code of the currently selected album artist.
+    * This gives visual confirmation of the exact artist instance being linked to the album.
+    */
+    private void updateAlbumArtistCodeLabel() {
+        final Artist selected = (Artist) this.comboAlbumArtist.getSelectedItem();
+        if (selected == null) {
+            this.lblAlbumArtistCode.setText("Nessun artista selezionato");
+        } else {
+            this.lblAlbumArtistCode.setText("Codice artista: " + selected.getArtistCode());
+        }
+    }
+
+    /**
      * Adds an action listener to fetch global albums statistics.
      *
      * @param listener the action listener to add.
@@ -705,15 +707,6 @@ public final class AdminPanel extends JPanel {
      */
     public String getAlbumLabel() {
         return this.txtAlbumLabel.getText();
-    }
-
-    /**
-     * Gets the raw input string for album songs.
-     *
-     * @return the songs input string.
-     */
-    public String getAlbumSongsInput() {
-        return this.txtAlbumSongsInput.getText();
     }
 
     /**
@@ -892,6 +885,28 @@ public final class AdminPanel extends JPanel {
     }
 
     /**
+     * Returns the album type currently selected in the combo box.
+     *
+     * @return the album type ("Singolo", "EP" or "LP").
+     */
+    public String getSelectedAlbumType() {
+        return (String) this.comboAlbumType.getSelectedItem();
+    }
+
+    /**
+     * Returns the artists currently loaded in the album-artist combo box.
+     *
+     * @return a list of available album artists.
+     */
+    public List<Artist> getAlbumArtists() {
+        final List<Artist> result = new ArrayList<>();
+        for (int i = 0; i < this.comboAlbumArtist.getItemCount(); i++) {
+            result.add(this.comboAlbumArtist.getItemAt(i));
+        }
+        return result;
+    }
+
+    /**
      * Sets the available artists for albums in the dropdown menu.
      *
      * @param artists the list of artist objects eligible for albums.
@@ -901,6 +916,27 @@ public final class AdminPanel extends JPanel {
         for (final Artist artist : artists) {
             this.comboAlbumArtist.addItem(artist);
         }
+        updateAlbumArtistCodeLabel();
+    }
+
+    /**
+     * Updates the songs counter label with the current count and the valid range.
+     *
+     * @param current the number of songs currently added.
+     * @param min the minimum number of songs required for the selected album type.
+     * @param max the maximum number of songs allowed for the selected album type.
+     */
+    public void updateSongsCounter(final int current, final int min, final int max) {
+        this.lblSongsCounter.setText("Brani: " + current + " (min " + min + " - max " + max + ")");
+    }
+
+    /**
+     * Enables or disables the "Save Album" button.
+     *
+     * @param enabled true to enable the button, false to disable it.
+     */
+    public void setSaveAlbumButtonEnabled(final boolean enabled) {
+        this.btnSaveAlbum.setEnabled(enabled);
     }
 
     /**
@@ -955,6 +991,24 @@ public final class AdminPanel extends JPanel {
         for (final Object[] row : usersData) {
             this.usersTableModel.addRow(row);
         }
+    }
+
+    /**
+     * Registers an action listener on the "Manage Songs" button.
+     *
+     * @param listener the listener to invoke when the button is clicked.
+     */
+    public void addManageSongsListener(final ActionListener listener) {
+        this.btnManageSongs.addActionListener(listener);
+    }
+
+    /**
+     * Registers a listener fired whenever the selected album type changes.
+     *
+     * @param listener the listener to invoke on type change.
+     */
+    public void addAlbumTypeChangedListener(final ActionListener listener) {
+        this.comboAlbumType.addActionListener(listener);
     }
 
     /**
@@ -1038,9 +1092,9 @@ public final class AdminPanel extends JPanel {
             this.txtStageName, this.txtRealName, this.txtRealSurname,
             this.txtBirthDate, this.txtProvenanceCountry, this.txtBiography,
             this.txtStartYear, this.txtArtistType,
-            // Album & Songs Form
+            // Album Form
             this.txtAlbumTitle, this.txtAlbumReleaseDate,
-            this.txtAlbumLabel, this.txtAlbumSongsInput,
+            this.txtAlbumLabel,
             // Podcast Form
             this.txtPodcastName,
             this.txtPodcastDescription, this.txtPodcastCategory,

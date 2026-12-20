@@ -130,14 +130,13 @@ CREATE TABLE IF NOT EXISTS Transazioni (
     Importo DECIMAL(10,2) NOT NULL,
     MetodoPagamento VARCHAR(50) NOT NULL,
     Stato ENUM('Completata', 'Fallita') NOT NULL,
-
     FOREIGN KEY (CodiceSottoscrizione) REFERENCES Sottoscrizioni(CodiceSottoscrizione)
 );
 
 CREATE TABLE IF NOT EXISTS Album (
     CodiceAlbum INT AUTO_INCREMENT PRIMARY KEY,
     CodiceArtista INT NOT NULL,
-     ENUM('Singolo','EP','LP'),
+    TipoAlbum ENUM('Singolo','EP','LP') NOT NULL,
     TitoloAlbum VARCHAR(100) NOT NULL,
     DataPubblicazione DATE NOT NULL,
     CasaDiscografica VARCHAR(50) NOT NULL,

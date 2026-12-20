@@ -163,6 +163,21 @@ public final class Album {
     }
 
     /**
+     * Returns the minimum and maximum number of songs allowed for the given album type.
+     *
+     * @param albumType the album type ("Singolo", "EP" or "LP").
+     * @return an array of two integers {@code {min, max}}.
+     */
+    public static int[] limitsFor(final String albumType) {
+        return switch (albumType == null ? "" : albumType) {
+            case "Singolo" -> new int[]{1, 1};
+            case "EP"      -> new int[]{3, 6};
+            case "LP"      -> new int[]{7, 12};
+            default        -> new int[]{1, 1};
+        };
+    }
+
+    /**
      * Data Access Object for Album operations.
      */
     public static final class DAO {
@@ -181,7 +196,7 @@ public final class Album {
          * @return the generated album code.
          */
         public static int insertAlbumWithSongs(final Connection connection, final int artistCode, 
-                                               final String title, final String releaseDate, 
+                                               final String albumType, final String title, final String releaseDate, 
                                                final String recordCompany, final List<SongInput> songs) {
             boolean autoCommit = true;
             try {
@@ -202,7 +217,7 @@ public final class Album {
                     connection,
                     Queries.INSERT_ALBUM,
                     java.sql.Statement.RETURN_GENERATED_KEYS,
-                    artistCode, title, releaseDate, recordCompany
+                    artistCode, albumType, title, releaseDate, recordCompany
                 )) {
                     statement.executeUpdate();
 

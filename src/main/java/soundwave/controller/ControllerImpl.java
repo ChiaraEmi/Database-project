@@ -19,7 +19,6 @@ import soundwave.view.View;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -34,9 +33,6 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 public final class ControllerImpl implements Controller {
 
     private static final Logger LOGGER = Logger.getLogger(ControllerImpl.class.getName());
-
-    private static final int ARTIST_CODE_INDEX = 4;
-    private static final int GENRES_INDEX = 5;
 
     private static final String NEW_LINE = "\n";
     private static final String SECTION_CLOSE_SUFFIX = ") ===";
@@ -263,26 +259,44 @@ public final class ControllerImpl implements Controller {
     }
 
     @Override
-    public boolean adminClickedSaveAlbumWithSongs(final int artistCode, final String title, final String releaseDate,
-                                                  final String recordCompany, final String rawSongsText) {
+    public boolean adminClickedSaveAlbumWithSongs(final int artistCode, final String title,
+                                              final String releaseDate, final String recordCompany,
+                                              final String albumType, final List<SongInput> songs) {
 
-        if (artistCode <= 0 || title == null || title.isBlank() || releaseDate == null || releaseDate.isBlank()
-            || recordCompany == null || recordCompany.isBlank() || rawSongsText == null || rawSongsText.isBlank()) {
-            final String errorMessage = "Compila i campi obbligatori (Titolo, Data, Casa Discografica, Elenco brani).";
-            LOGGER.log(Level.WARNING, errorMessage);
-            this.view.showError(errorMessage);
+    if (artistCode <= 0 || title == null || title.isBlank()
+        || releaseDate == null || releaseDate.isBlank()
+        || recordCompany == null || recordCompany.isBlank()
+        || albumType == null || albumType.isBlank()
+        || songs == null || songs.isEmpty()) {
+        final String errorMessage = "Compila i campi obbligatori (Artista, Titolo, Data, Casa Discografica, Tipo Album, Brani).";
+        LOGGER.log(Level.WARNING, errorMessage);
+        this.view.showError(errorMessage);
+        return false;
+    }
+
+    final int[] lim = Album.limitsFor(albumType);
+    if (songs.size() < lim[0] || songs.size() > lim[1]) {
+        this.view.showError("Numero brani non valido per " + albumType
+            + ": attesi " + lim[0] + "-" + lim[1] + ", inseriti " + songs.size() + ".");
+        return false;
+    }
+
+    for (final SongInput s : songs) {
+        if (s.getArtistCodeForSong() != artistCode) {
+            this.view.showError("Uno o più brani sono legati a un altro artista. "
+                + "Riapri 'Gestisci Brani' per riallinearli all'artista selezionato.");
             return false;
         }
+    }
 
-        try {
-            final List<SongInput> songs = parseSongsInput(rawSongsText);
-            this.model.insertAlbumWithSongs(artistCode, title, releaseDate, recordCompany, songs);
-            return true;
-        } catch (final DAOException e) {
-            LOGGER.log(Level.SEVERE, "Failed to save album with songs", e);
-            this.view.showError("Errore durante il salvataggio dell'album con i brani.");
-            return false;
-        }
+    try {
+        this.model.insertAlbumWithSongs(artistCode, albumType, title, releaseDate, recordCompany, songs);
+        return true;
+    } catch (final DAOException e) {
+        LOGGER.log(Level.SEVERE, "Failed to save album with songs", e);
+        this.view.showError("Errore durante il salvataggio dell'album con i brani.");
+        return false;
+    }
     }
 
     @Override
@@ -1087,77 +1101,6 @@ public final class ControllerImpl implements Controller {
             LOGGER.log(Level.SEVERE, "Failed to toggle review", e);
             this.view.showError("Errore durante il salvataggio della recensione.");
         }
-    }
-
-    /**
-     * Helper method to parse raw text from the text area into a list of SongInput objects.
-     * 
-     * @param rawText the raw text input from the text area.
-     * 
-     * @return a list of parsed SongInput objects.
-     */
-    private List<SongInput> parseSongsInput(final String rawText) {
-        final List<SongInput> songList = new ArrayList<>();
-        if (rawText == null || rawText.isBlank()) {
-            return songList;
-        }
-
-        final String[] lines = rawText.split(NEW_LINE);
-        for (final String line : lines) {
-            if (!line.isBlank()) {
-                final String[] parts = line.split(",");
-                if (parts.length >= 4) {
-                    try {
-                        final String songTitle = parts[0].trim();
-                        final int duration = Integer.parseInt(parts[1].trim());
-                        final int trackNumber = Integer.parseInt(parts[2].trim());
-                        final String description = parts[3].trim();
-
-                        final int artistCodeForSong = parts.length > ARTIST_CODE_INDEX
-                            ? Integer.parseInt(parts[ARTIST_CODE_INDEX].trim())
-                            : 0;
-
-                        final List<String> genres;
-                        if (parts.length > GENRES_INDEX && !parts[GENRES_INDEX].isBlank()) {
-                            genres = Arrays.asList(parts[GENRES_INDEX].trim().split(";"));
-                        } else {
-                            genres = List.of();
-                        }
-
-                        // --- LOGICA PER I COLLABORATORI ---
-                        final List<Integer> collabArtistCodes = new ArrayList<>();
-                        final int COLLAB_INDEX = GENRES_INDEX + 1; 
-                        
-                        if (parts.length > COLLAB_INDEX && !parts[COLLAB_INDEX].isBlank()) {
-                            final String[] collabParts = parts[COLLAB_INDEX].trim().split(";");
-                            for (final String collabStr : collabParts) {
-                                if (!collabStr.isBlank()) {
-                                    collabArtistCodes.add(Integer.parseInt(collabStr.trim()));
-                                }
-                            }
-                        }
-
-                        songList.add(new SongInput(
-                            songTitle,
-                            duration,
-                            trackNumber,
-                            description,
-                            artistCodeForSong,
-                            genres,
-                            collabArtistCodes
-                        ));
-                        
-                    } catch (NumberFormatException e) {
-                        // Lanciamo una DAOException per uniformarci al resto del progetto
-                        throw new DAOException("Errore nel formato dei numeri nella riga: '" + line + "'. Assicurati di inserire numeri validi per Durata, Traccia, Artista e Collab.", e);
-                    }
-                } else {
-                    // Opzionale: lancia un errore anche se la riga non ha abbastanza campi
-                    throw new DAOException("Riga non valida (mancano campi): '" + line + "'. Controlla che ci siano almeno 4 campi separati da virgola.");
-                }
-            }
-        }
-        return songList;
     }
 
 }

@@ -8,6 +8,7 @@ import soundwave.data.Artist;
 import soundwave.data.Genre;
 import soundwave.data.Playlist;
 import soundwave.data.Podcast;
+import soundwave.data.SongInput;
 import soundwave.view.ActivateSubscriptionDialog;
 import soundwave.view.RedeemBonusDialog;
 
@@ -49,12 +50,13 @@ public interface Controller {
      * @param title the album title.
      * @param releaseDate the release date.
      * @param recordCompany the record company.
-     * @param rawSongsText the raw text containing songs data from the text area.
-     * 
+     * @param albumType the album type ("Singolo", "EP" or "LP").
+     * @param songs the list of songs to insert.
+     *
      * @return true if successfully saved, false otherwise.
      */
     boolean adminClickedSaveAlbumWithSongs(int artistCode, String title, String releaseDate, 
-                                           String recordCompany, String rawSongsText);
+                                           String recordCompany, String albumType, List<SongInput> songs);
 
     /**
      * Retrieves the list of artists authorized as album authors.

@@ -268,9 +268,9 @@ public final class DBModel implements Model {
     }
 
     @Override
-    public int insertAlbumWithSongs(final int artistCode, final String title, final String releaseDate,
+    public int insertAlbumWithSongs(final int artistCode, final String albumType, final String title, final String releaseDate,
                                     final String recordCompany, final List<SongInput> songs) {
-        return Album.DAO.insertAlbumWithSongs(this.connection, artistCode, title, releaseDate, recordCompany, songs);
+        return Album.DAO.insertAlbumWithSongs(this.connection, artistCode, albumType, title, releaseDate, recordCompany, songs);
     }
 
     @Override

@@ -19,6 +19,7 @@ import soundwave.data.Content;
 import soundwave.data.Genre;
 import soundwave.data.Playlist;
 import soundwave.data.Podcast;
+import soundwave.data.SongInput;
 import soundwave.data.Plan;
 import soundwave.data.User;
 
@@ -48,6 +49,7 @@ public final class ViewImpl extends JFrame implements View {
 
     private final CardLayout layout = new CardLayout();
     private final JPanel mainPanel = new JPanel(layout);
+    private List<SongInput> pendingAlbumSongs = new ArrayList<>();
 
     private final RoleSelectionPanel roleSelectionPanel;
     private final AdminPanel adminPanel;
@@ -114,6 +116,7 @@ public final class ViewImpl extends JFrame implements View {
 
         this.roleSelectionPanel.addAdminListener(e -> {
             showPanel(ADMIN_CARD);
+            this.pendingAlbumSongs.clear();
             if (this.controller != null) {
                 final List<Artist> artists = this.controller.getAlbumArtists();
                 final List<Artist> authors = this.controller.getPodcastAuthors();
@@ -122,6 +125,7 @@ public final class ViewImpl extends JFrame implements View {
                 this.adminPanel.setPodcastAuthors(authors);
                 this.adminPanel.setPodcasts(podcasts);
             }
+            refreshAlbumUi();
         });
 
         this.roleSelectionPanel.addRegisterListener(e -> {
@@ -217,10 +221,10 @@ public final class ViewImpl extends JFrame implements View {
                 final String title = this.adminPanel.getAlbumTitle();
                 final String releaseDate = this.adminPanel.getAlbumReleaseDate();
                 final String label = this.adminPanel.getAlbumLabel();
-                final String rawSongsText = this.adminPanel.getAlbumSongsInput();
+                final String albumType = this.adminPanel.getSelectedAlbumType();
 
                 final boolean success = this.controller.adminClickedSaveAlbumWithSongs(
-                    artistCode, title, releaseDate, label, rawSongsText
+                    artistCode, title, releaseDate, label, albumType, this.pendingAlbumSongs
                 );
 
                 if (success) {
@@ -229,6 +233,27 @@ public final class ViewImpl extends JFrame implements View {
                 }
             }
         });
+
+        this.adminPanel.addManageSongsListener(e -> {
+            if (this.controller == null) return;
+            final String codeStr = this.adminPanel.getAlbumArtistCode();
+            if (codeStr.isBlank()) {
+            showError("Seleziona prima l'artista dell'album.");
+            return;
+        }
+        final int mainArtistCode = Integer.parseInt(codeStr);
+        final String albumType = this.adminPanel.getSelectedAlbumType();
+        final List<Artist> availableArtists = this.adminPanel.getAlbumArtists();
+        final SongDialog dlg = new SongDialog(
+            this, albumType, mainArtistCode, availableArtists, this.pendingAlbumSongs,
+            result -> {
+            this.pendingAlbumSongs = new ArrayList<>(result);
+            refreshAlbumUi();
+        });
+        dlg.setVisible(true);
+        });
+
+        this.adminPanel.addAlbumTypeChangedListener(e -> refreshAlbumUi());
 
         this.adminPanel.addSavePodcastListener(e -> {
             if (this.controller != null) {
@@ -463,6 +488,20 @@ public final class ViewImpl extends JFrame implements View {
                 this.controller.adminRequestedGlobalStats(year);
             }
         });
+
+        refreshAlbumUi();
+    }
+
+    /**
+     * Updates the album songs counter label and the save button state.
+     * Based in the currently selected album type and pending songs count.
+    */
+    private void refreshAlbumUi() {
+        final String type = this.adminPanel.getSelectedAlbumType();
+        final int[] lim = Album.limitsFor(type);
+        final int count = this.pendingAlbumSongs.size();
+        this.adminPanel.updateSongsCounter(count, lim[0], lim[1]);
+        this.adminPanel.setSaveAlbumButtonEnabled(count >= lim[0] && count <= lim[1]);
     }
 
     @Override

@@ -130,7 +130,7 @@ public final class MockedModel implements Model {
     }
 
     @Override
-    public int insertAlbumWithSongs(final int artistCode, final String title, final String releaseDate,
+    public int insertAlbumWithSongs(final int artistCode, final String albumType, final String title, final String releaseDate,
                                     final String recordCompany, final List<SongInput> songs) {
         final int newId = this.albums.size() + 1;
         this.albums.put(newId, title);

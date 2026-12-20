@@ -9,7 +9,7 @@ import soundwave.data.Artist;
 import soundwave.data.Plan;
 import soundwave.data.Podcast;
 import soundwave.data.User;
-import soundwave.data.Artist.DAO.ArtistProfile;
+
 
 /**
  * Represents a view architectural component of the application.

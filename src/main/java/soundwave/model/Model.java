@@ -118,7 +118,7 @@ public interface Model {
      * 
      * @return the generated album code.
      */
-    int insertAlbumWithSongs(int artistCode, String title, String releaseDate, String recordCompany, List<SongInput> songs);
+    int insertAlbumWithSongs(int artistCode, String albumType, String title, String releaseDate, String recordCompany, List<SongInput> songs);
 
     /**
      * Retrieves all artists authorized as album authors.

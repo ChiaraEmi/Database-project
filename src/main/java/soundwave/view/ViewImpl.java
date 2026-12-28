@@ -49,7 +49,7 @@ public final class ViewImpl extends JFrame implements View {
 
     private final CardLayout layout = new CardLayout();
     private final JPanel mainPanel = new JPanel(layout);
-    private List<SongInput> pendingAlbumSongs = new ArrayList<>();
+    private transient List<SongInput> pendingAlbumSongs = new ArrayList<>();
 
     private final RoleSelectionPanel roleSelectionPanel;
     private final AdminPanel adminPanel;
@@ -235,22 +235,24 @@ public final class ViewImpl extends JFrame implements View {
         });
 
         this.adminPanel.addManageSongsListener(e -> {
-            if (this.controller == null) return;
+            if (this.controller == null) {
+                return;
+            }
             final String codeStr = this.adminPanel.getAlbumArtistCode();
             if (codeStr.isBlank()) {
-            showError("Seleziona prima l'artista dell'album.");
-            return;
-        }
-        final int mainArtistCode = Integer.parseInt(codeStr);
-        final String albumType = this.adminPanel.getSelectedAlbumType();
-        final List<Artist> availableArtists = this.adminPanel.getAlbumArtists();
-        final SongDialog dlg = new SongDialog(
-            this, albumType, mainArtistCode, availableArtists, this.pendingAlbumSongs,
-            result -> {
-            this.pendingAlbumSongs = new ArrayList<>(result);
-            refreshAlbumUi();
-        });
-        dlg.setVisible(true);
+                showError("Seleziona prima l'artista dell'album.");
+                return;
+            }
+            final int mainArtistCode = Integer.parseInt(codeStr);
+            final String albumType = this.adminPanel.getSelectedAlbumType();
+            final List<Artist> availableArtists = this.adminPanel.getAlbumArtists();
+            final SongDialog dlg = new SongDialog(this, albumType, mainArtistCode, 
+                                                availableArtists, this.pendingAlbumSongs, 
+                                                result -> {
+                this.pendingAlbumSongs = new ArrayList<>(result);
+                refreshAlbumUi();
+            });
+            dlg.setVisible(true);
         });
 
         this.adminPanel.addAlbumTypeChangedListener(e -> refreshAlbumUi());
@@ -495,7 +497,7 @@ public final class ViewImpl extends JFrame implements View {
     /**
      * Updates the album songs counter label and the save button state.
      * Based in the currently selected album type and pending songs count.
-    */
+     */
     private void refreshAlbumUi() {
         final String type = this.adminPanel.getSelectedAlbumType();
         final int[] lim = Album.limitsFor(type);

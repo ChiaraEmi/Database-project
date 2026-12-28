@@ -1,6 +1,5 @@
 package soundwave.view;
 
-
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -48,16 +47,15 @@ public final class SongDialog extends JDialog {
     private static final int DIALOG_WIDTH = 550;
     private static final int DIALOG_HEIGHT = 550;
     private static final int COLLAB_LIST_HEIGHT = 80;
+    private static final int COLLAB_LIST_WIDTH = 200;
 
-   private final int mainArtistCode;
+    private final int mainArtistCode;
     private final int minSongs;
     private final int maxSongs;
     private final int pageCount;
-    private final List<SongInput> slots;
-    private final Map<Integer, Artist> artistByCode = new HashMap<>();
+    private final transient List<SongInput> slots;
+    private final transient Map<Integer, Artist> artistByCode = new HashMap<>();
     private final transient Consumer<List<SongInput>> onConfirm;
-
-    private int currentIndex = 0;
 
     private final JTextField txtTitle = new JTextField(FIELD_COLUMNS);
     private final JTextField txtDuration = new JTextField(FIELD_COLUMNS);
@@ -77,7 +75,9 @@ public final class SongDialog extends JDialog {
     private final JButton btnOk = new JButton("Conferma Brani");
     private final JButton btnCancel = new JButton("Annulla");
 
-     /**
+    private int currentIndex;
+
+    /**
      * Constructs the modal dialog for managing the album songs.
      *
      * @param parent the parent frame used to center the dialog.
@@ -127,18 +127,27 @@ public final class SongDialog extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         lblCounter.setFont(lblCounter.getFont().deriveFont(Font.BOLD));
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        gbc.gridx = 0; 
+        gbc.gridy = 0; 
+        gbc.gridwidth = 2;
         panel.add(lblCounter, gbc);
         gbc.gridwidth = 1;
 
         int row = 1;
-        addRow(panel, "Titolo:", txtTitle, row++, gbc);
-        addRow(panel, "Durata (sec):", txtDuration, row++, gbc);
-        addRow(panel, "N. Traccia:", txtTrack, row++, gbc);
-        addRow(panel, "Descrizione:", txtDesc, row++, gbc);
-        addRow(panel, "Generi (;):", txtGenres, row++, gbc);
+        addRow(panel, "Titolo:", txtTitle, row, gbc);
+        row++;
+        addRow(panel, "Durata (sec):", txtDuration, row, gbc);
+        row++;
+        addRow(panel, "N. Traccia:", txtTrack, row, gbc);
+        row++;
+        addRow(panel, "Descrizione:", txtDesc, row, gbc);
+        row++;
+        addRow(panel, "Generi (;):", txtGenres, row, gbc);
+        row++;
 
-        gbc.gridx = 0; gbc.gridy = row++; gbc.gridwidth = 2;
+        gbc.gridx = 0; 
+        gbc.gridy = row; 
+        gbc.gridwidth = 2;
         panel.add(new JSeparator(), gbc);
         gbc.gridwidth = 1;
 
@@ -146,9 +155,12 @@ public final class SongDialog extends JDialog {
             private static final long serialVersionUID = 1L;
             @Override
             public Component getListCellRendererComponent(final JList<?> list, final Object value,
-                    final int index, final boolean isSelected, final boolean cellHasFocus) {
+                                                        final int index, final boolean isSelected, 
+                                                        final boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Artist) setText(((Artist) value).getStageName());
+                if (value instanceof Artist) {
+                    setText(((Artist) value).getStageName());
+                }
                 return this;
             }
         };
@@ -162,7 +174,9 @@ public final class SongDialog extends JDialog {
             }
         }
 
-        gbc.gridx = 0; gbc.gridy = row; panel.add(new JLabel("Collaboratori:"), gbc);
+        gbc.gridx = 0; 
+        gbc.gridy = row; 
+        panel.add(new JLabel("Collaboratori:"), gbc);
         gbc.gridx = 1;
         final JPanel collabCtrl = new JPanel(new BorderLayout(5, 0));
         collabCtrl.add(comboCollab, BorderLayout.CENTER);
@@ -173,19 +187,25 @@ public final class SongDialog extends JDialog {
         panel.add(collabCtrl, gbc);
         row++;
 
-        gbc.gridx = 1; gbc.gridy = row++;
+        gbc.gridx = 1; 
+        gbc.gridy = row;
         final JScrollPane scroll = new JScrollPane(listCollabs);
-        scroll.setPreferredSize(new Dimension(200, COLLAB_LIST_HEIGHT));
+        scroll.setPreferredSize(new Dimension(COLLAB_LIST_WIDTH, COLLAB_LIST_HEIGHT));
         panel.add(scroll, gbc);
+        row++;
 
-        gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 2;
+        gbc.gridx = 0; 
+        gbc.gridy = row; 
+        gbc.gridwidth = 2;
         final JPanel nav = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         nav.add(btnPrev);
         nav.add(btnNext);
         panel.add(nav, gbc);
         row++;
 
-        gbc.gridx = 0; gbc.gridy = row; gbc.gridwidth = 1;
+        gbc.gridx = 0; 
+        gbc.gridy = row; 
+        gbc.gridwidth = 1;
         panel.add(btnCancel, gbc);
         gbc.gridx = 1;
         btnOk.setFont(btnOk.getFont().deriveFont(Font.BOLD));
@@ -195,11 +215,15 @@ public final class SongDialog extends JDialog {
 
         btnAddCollab.addActionListener(e -> {
             final Artist sel = (Artist) comboCollab.getSelectedItem();
-            if (sel != null && !collabModel.contains(sel)) collabModel.addElement(sel);
+            if (sel != null && !collabModel.contains(sel)) {
+                collabModel.addElement(sel);
+            }
         });
         btnRemoveCollab.addActionListener(e -> {
             final int idx = listCollabs.getSelectedIndex();
-            if (idx != -1) collabModel.remove(idx);
+            if (idx != -1) {
+                collabModel.remove(idx);
+            }
         });
         btnPrev.addActionListener(e -> navigate(-1));
         btnNext.addActionListener(e -> navigate(+1));
@@ -213,6 +237,12 @@ public final class SongDialog extends JDialog {
 
     /**
      * Builds the dialog title including the main artist stage name and code.
+     * 
+     * @param albumType the selected album type.
+     * @param mainArtistCode the main artist's ID.
+     * @param available candidate artists.
+     * 
+     * @return the formatted dialog title.
      */
     private static String buildTitle(final String albumType, final int mainArtistCode,
                                      final List<Artist> available) {
@@ -230,7 +260,8 @@ public final class SongDialog extends JDialog {
 
     private void addRow(final JPanel panel, final String label, final JTextField field,
                         final int row, final GridBagConstraints gbc) {
-        gbc.gridx = 0; gbc.gridy = row;
+        gbc.gridx = 0; 
+        gbc.gridy = row;
         panel.add(new JLabel(label), gbc);
         gbc.gridx = 1;
         panel.add(field, gbc);
@@ -239,7 +270,9 @@ public final class SongDialog extends JDialog {
     private void navigate(final int delta) {
         saveCurrentIntoSlot();
         final int next = currentIndex + delta;
-        if (next < 0 || next >= pageCount) return;
+        if (next < 0 || next >= pageCount) {
+            return;
+        }
         currentIndex = next;
         loadSlotIntoForm();
         updateNavUi();
@@ -274,9 +307,12 @@ public final class SongDialog extends JDialog {
     private void loadSlotIntoForm() {
         final SongInput s = slots.get(currentIndex);
         if (s == null) {
-            txtTitle.setText(""); txtDuration.setText("");
+            txtTitle.setText(""); 
+            txtDuration.setText("");
             txtTrack.setText(String.valueOf(currentIndex + 1));
-            txtDesc.setText(""); txtGenres.setText(""); collabModel.clear();
+            txtDesc.setText(""); 
+            txtGenres.setText(""); 
+            collabModel.clear();
             return;
         }
         txtTitle.setText(s.getTitle());
@@ -287,7 +323,9 @@ public final class SongDialog extends JDialog {
         collabModel.clear();
         for (final Integer code : s.getCollabArtistCodes()) {
             final Artist a = artistByCode.get(code);
-            if (a != null) collabModel.addElement(a);
+            if (a != null) {
+                collabModel.addElement(a);
+            }
         }
     }
 
@@ -304,9 +342,14 @@ public final class SongDialog extends JDialog {
         for (final SongInput s : slots) {
             if (s != null) {
                 filtered.add(new SongInput(
-                    s.getTitle(), s.getDuration(), track++,
-                    s.getDescription(), mainArtistCode,
-                    s.getGenres(), s.getCollabArtistCodes()));
+                    s.getTitle(), 
+                    s.getDuration(), 
+                    track,
+                    s.getDescription(), 
+                    mainArtistCode,
+                    s.getGenres(), 
+                    s.getCollabArtistCodes()));
+                track++;
             }
         }
         if (filtered.size() < minSongs || filtered.size() > maxSongs) {

@@ -188,6 +188,7 @@ public final class Album {
          *
          * @param connection the database connection.
          * @param artistCode the artist code.
+         * @param albumType the album type ("Singolo", "EP" or "LP").
          * @param title the album title.
          * @param releaseDate the release year.
          * @param recordCompany the record company.
@@ -203,7 +204,7 @@ public final class Album {
                 autoCommit = connection.getAutoCommit();
                 connection.setAutoCommit(false);
 
-                // 1. Verifica esistenza dell'artista
+                // Verifica esistenza dell'artista
                 try (var checkStmt = DAOUtils.prepare(connection, Queries.CHECK_ARTIST_EXISTS, artistCode);
                      var resultSet = checkStmt.executeQuery()) {
                     if (!resultSet.next()) {
@@ -211,13 +212,18 @@ public final class Album {
                     }
                 }
 
-                // 2. Inserimento dell'Album
+                // Calcolo in memoria della durata totale dell'album
+                final int totalDuration = songs == null
+                ? 0
+                : songs.stream().mapToInt(SongInput::getDuration).sum();
+
+                // Inserimento dell'Album
                 int albumCode = -1;
                 try (var statement = DAOUtils.prepareWithKeys(
                     connection,
                     Queries.INSERT_ALBUM,
                     java.sql.Statement.RETURN_GENERATED_KEYS,
-                    artistCode, albumType, title, releaseDate, recordCompany
+                    artistCode, albumType, title, releaseDate, recordCompany, totalDuration
                 )) {
                     statement.executeUpdate();
 
@@ -230,7 +236,7 @@ public final class Album {
                     }
                 }
 
-                // 3. Inserimento dei brani correlati tramite Song.DAO.insert
+                // Inserimento dei brani correlati tramite Song.DAO.insert
                 for (final var songInput : songs) {
                     Song.DAO.insert(
                         connection,
@@ -245,11 +251,6 @@ public final class Album {
                         releaseDate,
                         false
                     );
-                }
-
-                // 4. Aggiornamento della durata totale dell'album
-                try (var updateStmt = DAOUtils.prepare(connection, Queries.UPDATE_ALBUM_DURATION, albumCode, albumCode)) {
-                    updateStmt.executeUpdate();
                 }
 
                 connection.commit();
@@ -271,6 +272,18 @@ public final class Album {
                 } catch (final SQLException ignored) {
                     // Intentionally ignored
                 }
+            }
+        }
+        /**
+         * Updates an album rating when a
+         * @param connection
+         * @param albumCode
+         */
+        public static void updateAverageRating(final Connection connection, final int albumCode) {
+            try (var stmt = DAOUtils.prepare(connection, Queries.UPDATE_ALBUM_AVERAGE_RATING, albumCode, albumCode)) {
+                stmt.executeUpdate();
+            } catch (final SQLException e) {
+                throw new DAOException(e);
             }
         }
 

@@ -344,6 +344,10 @@ public final class UserPanel extends JPanel {
         gbcRight.gridwidth = 2;
         rightCol.add(this.btnPlayContent, gbcRight);
 
+        this.comboArtistResults.addActionListener(e -> {
+            this.btnFollowArtist.setEnabled(this.comboArtistResults.getSelectedItem() != null);
+        });
+
         this.exploreContentResultsList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 this.btnPlayContent.setEnabled(!this.exploreContentResultsList.isSelectionEmpty());
@@ -990,6 +994,7 @@ public final class UserPanel extends JPanel {
         for (final Artist a : artists) {
             this.comboArtistResults.addItem(a);
         }
+        this.setFollowButtonEnabled(this.comboArtistResults.getSelectedItem() != null);
     }
 
     /**

@@ -166,7 +166,7 @@ public final class Review {
         }
 
         /**
-         * Inserts or updates a review in the database (OP 16).
+         * Inserts or updates the rating of an album based in its reviews (OP 16).
          *
          * @param connection the database connection.
          * @param username the username of the reviewer.

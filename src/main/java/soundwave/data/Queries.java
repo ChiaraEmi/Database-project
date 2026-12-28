@@ -350,7 +350,7 @@ public final class Queries {
 
     public static final String INSERT_ALBUM = 
         """
-        INSERT INTO Album (CodiceArtista, TipoAlbum, TitoloAlbum, DataPubblicazione, CasaDiscografica)
+        INSERT INTO Album (CodiceArtista, TipoAlbum, TitoloAlbum, DataPubblicazione, CasaDiscografica, DurataTotale)
         VALUES (?, ?, ?, ?, ?)
         """;
 
@@ -366,6 +366,8 @@ public final class Queries {
         VALUES (?, ?, ?)
         """;
 
+    /*Solo manutenzione/ripristino: ricalcola DurataTotale a partire da Brani/Contenuti.
+    NON utilizzato da OP 8 (calcolato in memoria) né da OP 18 (legge Album)*/    
     public static final String UPDATE_ALBUM_DURATION = 
         """
         UPDATE Album 
@@ -374,6 +376,16 @@ public final class Queries {
             FROM Brani B 
             JOIN Contenuti C ON B.CodiceBrano = C.CodiceContenuto 
             WHERE B.CodiceAlbum = ?
+        )
+        WHERE CodiceAlbum = ?
+        """;
+
+    public static final String UPDATE_ALBUM_AVERAGE_RATING =
+        """
+        UPDATE Album
+        SET MediaVoti = COALESCE(
+            (SELECT AVG(Voto) FROM Recensioni WHERE CodiceAlbum = ?),
+            0
         )
         WHERE CodiceAlbum = ?
         """;
@@ -558,14 +570,19 @@ public final class Queries {
     public static final String INSERT_FOLLOW =
         """
         INSERT INTO Follow(Username, CodiceArtista, DataInizio, DataFine)
-        VALUES (?,?,?,?);
+        VALUES (?,?,?,NULL)
+        ON DUPLICATE KEY UPDATE
+            DataInizio = IF(DataFine IS NULL, DataInizio, VALUES(DataInizio)),
+            DataFine = NULL
         """;
 
     public static final String UPDATE_UNFOLLOW =
         """
-        DELETE FROM Follow
+        UPDATE Follow
+        SET DataFine = CURRENT_DATE
         WHERE Username= ?
-        AND CodiceArtista=?
+        AND CodiceArtista= ?
+        AND DataFine IS NULL
         """;
 
     public static final String SELECT_FOLLOWED_ARTISTS_BY_USER = 
@@ -573,7 +590,7 @@ public final class Queries {
         SELECT a.CodiceArtista, a.NomeDArte
         FROM Follow f
         JOIN Artisti a ON f.CodiceArtista = a.CodiceArtista
-        WHERE f.Username = ?
+        WHERE f.Username = ? AND f.DataFine IS NULL
         ORDER BY a.NomeDArte ASC
         """;
 
@@ -642,6 +659,7 @@ public final class Queries {
                 SELECT COUNT(*)
                 FROM Follow F
                 WHERE F.CodiceArtista = Art.CodiceArtista
+                    AND F.DataFine IS NULL
             )AS Followers
         FROM Artisti Art
         WHERE Art.CodiceArtista = ?

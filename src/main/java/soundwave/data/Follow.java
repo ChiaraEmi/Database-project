@@ -90,7 +90,7 @@ public final class Follow {
         public static void followArtist(final Connection connection, final String username, 
                                         final int artistCode, final LocalDate startDate) {
             try (var statement = DAOUtils.prepare(connection, Queries.INSERT_FOLLOW, username, 
-                                                    artistCode, java.sql.Date.valueOf(startDate), null)) {
+                                                    artistCode, java.sql.Date.valueOf(startDate))) {
                 statement.executeUpdate();
             } catch (final SQLException e) {
                 LOG.log(Level.SEVERE, "Errore durante il salvataggio del follow per l'artista: " + artistCode, e);
@@ -113,7 +113,7 @@ public final class Follow {
                     return resultSet.getInt("Followers");
                 }
             } catch (final SQLException e) {
-                LOG.log(Level.SEVERE, "Errore durante il recupero dei followers");
+                LOG.log(Level.SEVERE, "Errore durante il recupero dei followers", e);
                 throw new DAOException(e);
             }
             return NONE;

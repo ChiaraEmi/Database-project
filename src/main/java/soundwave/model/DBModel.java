@@ -635,7 +635,29 @@ public final class DBModel implements Model {
 
     @Override
     public void insertOrUpdateReview(final String username, final int albumCode, final int rating, final String comment) {
-        Review.DAO.insertOrUpdate(this.connection, username, albumCode, rating, comment);
+        boolean autoCommit = true;
+        try {
+            autoCommit = this.connection.getAutoCommit();
+            this.connection.setAutoCommit(false);
+
+            Review.DAO.insertOrUpdate(this.connection, username, albumCode, rating, comment);
+            Album.DAO.updateAverageRating(this.connection, albumCode);
+
+            this.connection.commit();
+        } catch (final Exception e) {
+            try {
+                this.connection.rollback();
+            } catch (final SQLException ex) {
+                e.addSuppressed(ex);
+            }
+            throw new DAOException(e);
+        } finally {
+        try {
+            this.connection.setAutoCommit(autoCommit);
+        } catch (final SQLException ignored) {
+            // Intentionally ignored
+        }
+        }
     }
 
     @Override

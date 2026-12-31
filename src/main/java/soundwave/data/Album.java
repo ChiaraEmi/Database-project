@@ -280,6 +280,7 @@ public final class Album {
                 }
             }
         }
+
         /**
          * Updates an album rating when a
          * @param connection

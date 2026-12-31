@@ -10,8 +10,11 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -92,7 +95,7 @@ public final class SongDialog extends JDialog {
                       final Consumer<List<SongInput>> onConfirm) {
         super(parent, buildTitle(albumType, mainArtistCode, availableArtists), true);
         this.mainArtistCode = mainArtistCode;
-        this.onConfirm = onConfirm;
+        this.onConfirm = Objects.requireNonNull(onConfirm, "onConfirm");
 
         final int[] lim = Album.limitsFor(albumType);
         this.minSongs = lim[0];
@@ -233,6 +236,7 @@ public final class SongDialog extends JDialog {
         loadSlotIntoForm();
         updateNavUi();
         getRootPane().setDefaultButton(btnOk);
+        txtTrack.setEditable(false);
     }
 
     /**
@@ -268,7 +272,9 @@ public final class SongDialog extends JDialog {
     }
 
     private void navigate(final int delta) {
-        saveCurrentIntoSlot();
+        if (!saveCurrentIntoSlot()) {
+            return;
+        }
         final int next = currentIndex + delta;
         if (next < 0 || next >= pageCount) {
             return;
@@ -278,23 +284,49 @@ public final class SongDialog extends JDialog {
         updateNavUi();
     }
 
-    private void saveCurrentIntoSlot() {
+    private boolean saveCurrentIntoSlot() {
         if (txtTitle.getText().isBlank()) {
             slots.set(currentIndex, null);
-            return;
+            return true;
         }
+
         final int duration;
-        final int track;
         try {
             duration = Integer.parseInt(txtDuration.getText().trim());
-            track = Integer.parseInt(txtTrack.getText().trim());
         } catch (final NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,
-                "Durata e N. Traccia devono essere numeri.", "Errore", JOptionPane.ERROR_MESSAGE);
-            return;
+                "La durata deve essere un numero.", "Errore", JOptionPane.ERROR_MESSAGE);
+            return false;
         }
-        final List<String> genres = txtGenres.getText().isBlank()
-            ? List.of() : List.of(txtGenres.getText().split(";"));
+
+        if (duration <= 0) {
+            JOptionPane.showMessageDialog(this,
+                "La durata deve essere maggiore di zero.",
+                "Errore", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        final int track = currentIndex + 1;
+        final Set<String> normalizedGenres = new LinkedHashSet<>();
+
+        for (final String rawGenre : txtGenres.getText().split(";")) {
+            final String genre = rawGenre.trim();
+            if (!genre.isEmpty()) {
+            normalizedGenres.add(genre);
+            }
+        }
+
+       final List<String> genres = List.copyOf(normalizedGenres);
+
+        if (genres.isEmpty()) {
+            JOptionPane.showMessageDialog(
+            this,
+            "Inserisci almeno un genere per la canzone.",
+            "Errore",
+            JOptionPane.ERROR_MESSAGE
+        );
+        return false;
+        }
+
         final List<Integer> collabs = new ArrayList<>();
         for (int i = 0; i < collabModel.size(); i++) {
             collabs.add(collabModel.getElementAt(i).getArtistCode());
@@ -302,6 +334,8 @@ public final class SongDialog extends JDialog {
         slots.set(currentIndex, new SongInput(
             txtTitle.getText().trim(), duration, track, txtDesc.getText().trim(),
             mainArtistCode, genres, collabs));
+
+            return true;
     }
 
     private void loadSlotIntoForm() {
@@ -336,9 +370,13 @@ public final class SongDialog extends JDialog {
     }
 
     private void handleConfirm() {
-        saveCurrentIntoSlot();
+        if(!saveCurrentIntoSlot()) {
+            return;
+        }
+
         final List<SongInput> filtered = new ArrayList<>();
         int track = 1;
+
         for (final SongInput s : slots) {
             if (s != null) {
                 filtered.add(new SongInput(

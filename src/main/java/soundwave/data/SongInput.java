@@ -107,7 +107,7 @@ public final class SongInput {
      * @return the list of artist codes for the collaborators.
      */
     public List<Integer> getCollabArtistCodes() { 
-        return collabArtistCodes; 
+        return List.copyOf(collabArtistCodes); 
     }
 
     @Override
@@ -122,7 +122,8 @@ public final class SongInput {
                     && s.artistCodeForSong == this.artistCodeForSong
                     && s.title.equals(this.title)
                     && s.description.equals(this.description)
-                    && s.genres.equals(this.genres);
+                    && s.genres.equals(this.genres)
+                    && s.collabArtistCodes.equals(this.collabArtistCodes);
         } else {
             return false;
         }
@@ -131,6 +132,6 @@ public final class SongInput {
     @Override
     public int hashCode() {
         return Objects.hash(this.title, this.duration, this.trackNumber,
-                            this.description, this.artistCodeForSong, this.genres);
+                            this.description, this.artistCodeForSong, this.genres, this.collabArtistCodes);
     }
 }

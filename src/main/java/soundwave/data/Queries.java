@@ -351,7 +351,7 @@ public final class Queries {
     public static final String INSERT_ALBUM = 
         """
         INSERT INTO Album (CodiceArtista, TipoAlbum, TitoloAlbum, DataPubblicazione, CasaDiscografica, DurataTotale)
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?)
         """;
 
     public static final String INSERT_CONTENUTO_BRANO = 

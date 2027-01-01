@@ -45,6 +45,7 @@ import soundwave.data.SongInput;
  */
 public final class SongDialog extends JDialog {
     private static final long serialVersionUID = 1L;
+    private static final String ERROR = "Errore";
     private static final int FIELD_COLUMNS = 20;
     private static final int INSET_GAP = 8;
     private static final int DIALOG_WIDTH = 550;
@@ -295,14 +296,14 @@ public final class SongDialog extends JDialog {
             duration = Integer.parseInt(txtDuration.getText().trim());
         } catch (final NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,
-                "La durata deve essere un numero.", "Errore", JOptionPane.ERROR_MESSAGE);
+                "La durata deve essere un numero.", ERROR, JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         if (duration <= 0) {
             JOptionPane.showMessageDialog(this,
                 "La durata deve essere maggiore di zero.",
-                "Errore", JOptionPane.ERROR_MESSAGE);
+                ERROR, JOptionPane.ERROR_MESSAGE);
             return false;
         }
         final int track = currentIndex + 1;
@@ -321,7 +322,7 @@ public final class SongDialog extends JDialog {
             JOptionPane.showMessageDialog(
             this,
             "Inserisci almeno un genere per la canzone.",
-            "Errore",
+            ERROR,
             JOptionPane.ERROR_MESSAGE
         );
         return false;
@@ -370,7 +371,7 @@ public final class SongDialog extends JDialog {
     }
 
     private void handleConfirm() {
-        if(!saveCurrentIntoSlot()) {
+        if (!saveCurrentIntoSlot()) {
             return;
         }
 
@@ -394,7 +395,7 @@ public final class SongDialog extends JDialog {
             JOptionPane.showMessageDialog(this,
                 "Numero brani non valido: attesi " + minSongs + "-" + maxSongs
                     + ", inseriti " + filtered.size() + ".",
-                "Errore", JOptionPane.ERROR_MESSAGE);
+                ERROR, JOptionPane.ERROR_MESSAGE);
             return;
         }
         onConfirm.accept(filtered);

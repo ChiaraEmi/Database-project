@@ -282,9 +282,12 @@ public final class Album {
         }
 
         /**
-         * Updates an album rating when a
-         * @param connection
-         * @param albumCode
+         * Updates the average rating of an album based on its current reviews.
+         *
+         * @param connection the database connection.
+         * @param albumCode  the album code.
+         * 
+         * @throws DAOException if a database access error occurs while updating the rating.
          */
         public static void updateAverageRating(final Connection connection, final int albumCode) {
             try (var stmt = DAOUtils.prepare(connection, Queries.UPDATE_ALBUM_AVERAGE_RATING, albumCode, albumCode)) {
@@ -346,7 +349,7 @@ public final class Album {
          * Retrieves a list of albums matching a partial name using Queries.SELECT_ALBUMS_BY_NAME.
          *
          * @param connection the database connection.
-         * @param query      the partial album title search query.
+         * @param query the partial album title search query.
          * 
          * @return a list of matching Album objects.
          */
@@ -379,7 +382,7 @@ public final class Album {
          * Alias for getAlbumInfo to match DBModel call.
          *
          * @param connection the database connection.
-         * @param albumCode  the album code.
+         * @param albumCode the album code.
          * 
          * @return an AlbumWithSongs object containing album info and tracklist.
          */
@@ -391,7 +394,7 @@ public final class Album {
          * Retrieves reviews for an album formatted as strings for DBModel.
          *
          * @param connection the database connection.
-         * @param albumCode  the album code.
+         * @param albumCode the album code.
          * 
          * @return a list of formatted review strings.
          */

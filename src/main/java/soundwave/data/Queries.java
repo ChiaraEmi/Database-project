@@ -5,7 +5,7 @@ package soundwave.data;
  */
 public final class Queries {
 
-    // --- OP 1: REGISTRAZIONE NUOVO UTENTE ---
+    // --- REGISTRAZIONE NUOVO UTENTE ---
     public static final String CHECK_USERNAME_EXISTS = 
         """
         SELECT Username
@@ -32,7 +32,7 @@ public final class Queries {
         VALUES (?, ?)
         """;
 
-    // --- OP 2: ATTIVAZIONE DI UNA SOTTOSCRIZIONE ---
+    // --- ATTIVAZIONE DI UNA SOTTOSCRIZIONE ---
 
     public static final String SELECT_ALL_PLANS =
     """
@@ -41,7 +41,7 @@ public final class Queries {
     ORDER BY Durata, Costo
     """;
 
-    // --- 2.1: STANDARD ---
+    // --- STANDARD ---
     public static final String CHECK_ACTIVE_SUBSCRIPTION = 
         """
         SELECT CodiceSottoscrizione
@@ -67,7 +67,7 @@ public final class Queries {
         WHERE A.CodiceAbbonamento= ?;
         """;
 
-    // --- 2.2: CON CODICE PROMOZIONALE ---
+    // --- CON CODICE PROMOZIONALE ---
     public static final String CHECK_PROMOTION_VALIDITY = 
         """
         SELECT P.CodicePromozione, P.TipoSconto, P.ValoreSconto, P.MesiRichiesti, A.Costo, A.Durata
@@ -100,7 +100,7 @@ public final class Queries {
         VALUES (?, ?, ?, 'Completata')
         """;
 
-    // --- 2.3: CON CODICE INVITO ---
+    // --- CON CODICE INVITO ---
     public static final String CHECK_IS_FIRST_SUBSCRIPTION = 
         """
         SELECT CodiceSottoscrizione
@@ -146,9 +146,9 @@ public final class Queries {
         WHERE Username = ?;
         """;
 
-    // --- OP 3: RINNOVO AUTOMATICO E ANNULAMENTO DELLA SOTTOSCRIZIONE ---
+    // --- RINNOVO AUTOMATICO E ANNULAMENTO DELLA SOTTOSCRIZIONE ---
 
-    // ---  3.1: RINNOVO AUTOMATICO ---
+    // --- RINNOVO AUTOMATICO ---
 
     public static final String LAST_PAYMENT_METHOD = 
         """
@@ -202,7 +202,7 @@ public final class Queries {
         WHERE CodiceSottoscrizione = ? AND DataFine < CURRENT_DATE
         """;
 
-    // --- OP 4: RISCATTO CON CREDITI BONUS ---
+    // --- RISCATTO CON CREDITI BONUS ---
     public static final String SELECT_BONUS_CREDIT = 
         """
         SELECT CreditoBonus
@@ -280,7 +280,7 @@ public final class Queries {
         WHERE CodiceSottoscrizione = ? AND Username=? AND Stato= 'Attiva'
         """;
 
-    // --- OP 5: VISUALIZZAZIONE SOTTOSCRIZIONI E TRANSAZIONI ---
+    // --- VISUALIZZAZIONE SOTTOSCRIZIONI E TRANSAZIONI ---
     public static final String SELECT_SUBSCRIPTIONS_WITH_TRANSACTIONS =
         """
         SELECT S.CodiceSottoscrizione, A.TipoAbbonamento AS TipoAbbonamento, S.DataInizio, S.DataFine, 
@@ -294,7 +294,7 @@ public final class Queries {
         ORDER BY T.Data DESC;
         """;
 
-    // --- OP 6: INSERIMENTO CAMPAGNA PROMOZIONALE ---
+    // --- INSERIMENTO CAMPAGNA PROMOZIONALE ---
     public static final String INSERT_PROMOTIONAL_CAMPAIGN = 
         """
         INSERT INTO Promozioni (CodicePromozione, Nome, Descrizione, DataInizioPromo, DataFinePromo, 
@@ -308,7 +308,7 @@ public final class Queries {
         VALUES (?, ?)
         """;
 
-    // --- OP 7: INSERIMENTO ARTISTA ---
+    // --- INSERIMENTO ARTISTA ---
     public static final String INSERT_ARTIST = 
         """
         INSERT INTO Artisti (NomeDArte, Nome, Cognome, DataNascita, PaeseProvenienza, Biografia, 
@@ -346,7 +346,7 @@ public final class Queries {
         WHERE CodiceArtista = ?
         """;
 
-    // --- OP 8: INSERIMENTO ALBUM E BRANI ---
+    // --- INSERIMENTO ALBUM E BRANI ---
 
     public static final String INSERT_ALBUM = 
         """
@@ -366,8 +366,8 @@ public final class Queries {
         VALUES (?, ?, ?)
         """;
 
-    /*Solo manutenzione/ripristino: ricalcola DurataTotale a partire da Brani/Contenuti.
-    NON utilizzato da OP 8 (calcolato in memoria) né da OP 18 (legge Album)*/    
+    /* Solo manutenzione/ripristino: ricalcola DurataTotale a partire da Brani/Contenuti.
+    NON utilizzato da OP 8 (calcolato in memoria) né da OP 18 (legge Album) */
     public static final String UPDATE_ALBUM_DURATION = 
         """
         UPDATE Album 
@@ -408,7 +408,7 @@ public final class Queries {
         VALUES (?)
         """;
 
-    // --- OP 9: INSERIMENTO PODCAST ---
+    // --- INSERIMENTO PODCAST ---
     public static final String INSERT_PODCAST = 
         """
         INSERT INTO Podcast (CodiceArtista, NomePodcast, DescrizionePodcast, Categoria)
@@ -428,7 +428,7 @@ public final class Queries {
         WHERE CodicePodcast = ?
         """;
 
-    // --- OP 10: INSERIMENTO EPISODIO ---
+    // --- INSERIMENTO EPISODIO ---
     public static final String INSERT_CONTENUTO = 
         """
         INSERT INTO Contenuti (Titolo, Durata, Descrizione, DataPubblicazione, TipoContenuto)
@@ -441,7 +441,7 @@ public final class Queries {
         VALUES (?, ?, ?)
         """;
 
-    // --- OP 11: GENERAZIONE EVENTO DI ASCOLTO ---
+    // --- GENERAZIONE EVENTO DI ASCOLTO ---
     public static final String CHECK_UTENTE_EXISTS = 
         """
         SELECT Username 
@@ -462,7 +462,7 @@ public final class Queries {
         VALUES (?, ?, CURRENT_TIMESTAMP, ?, ?)
         """;
 
-    // --- OP 12: CREAZIONE PLAYLIST ---
+    // --- CREAZIONE PLAYLIST ---
     public static final String INSERT_PLAYLIST = 
         """
         INSERT INTO Playlist (Username, NomePlaylist, DataCreazione, Visibilità, Collaborativa)
@@ -487,7 +487,7 @@ public final class Queries {
         ORDER BY Titolo ASC
         """;
 
-    // --- OP 13: AGGIUNTA / RIMOZIONE BRANO DA PLAYLIST ---
+    // --- AGGIUNTA / RIMOZIONE BRANO DA PLAYLIST ---
     public static final String CHECK_PERMESSI_PLAYLIST = 
         """
         SELECT P.CodicePlaylist 
@@ -624,7 +624,7 @@ public final class Queries {
 
     public static final String ALBUM_INFO =
         """
-         SELECT
+        SELECT
             C.Titolo AS TitoloBrano,
             C.Durata AS DurataBranoSecondi,
             B.NumeroTraccia,
@@ -679,6 +679,7 @@ public final class Queries {
         WHERE Pod.CodiceArtista = ?
         ORDER BY NomePodcast ASC
         """;
+
     // --- GENERI E BRANI ---
     public static final String SELECT_SONGS_BY_GENRE = 
         """
@@ -759,7 +760,7 @@ public final class Queries {
         LIMIT 1
         """;
 
-    // --- STATISTICHE GLOBALI (OP 22) ---
+    // --- STATISTICHE GLOBALI ---
     public static final String SELECT_MOST_PLAYED_SONG = 
         """
         SELECT B.CodiceBrano, C.Titolo, COUNT(*) AS NumeroAscolti

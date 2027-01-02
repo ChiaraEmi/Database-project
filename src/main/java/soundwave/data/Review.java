@@ -129,8 +129,7 @@ public final class Review {
         public static void saveReview(final Connection connection, final String username, 
                                     final int albumCode, final int rating, final String comment) {
             try (var statement = DAOUtils.prepare(connection, Queries.UPSERT_REVIEW, username, 
-                                                albumCode, rating, comment, 
-                                                java.sql.Date.valueOf(java.time.LocalDate.now()))) {
+                                                albumCode, rating, comment )) {
                 statement.executeUpdate();
             } catch (final SQLException e) {
                 throw new DAOException(e);
@@ -177,8 +176,7 @@ public final class Review {
         public static void insertOrUpdate(final Connection connection, final String username, 
                                             final int albumCode, final int rating, final String comment) {
             try (var statement = DAOUtils.prepare(connection, Queries.UPSERT_REVIEW, username, 
-                                                    albumCode, rating, comment, 
-                                                    java.sql.Date.valueOf(java.time.LocalDate.now()))) {
+                                                    albumCode, rating, comment)) {
                 statement.executeUpdate();
             } catch (final SQLException e) {
                 throw new DAOException(e);
